@@ -1,8 +1,12 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
     <group id="default">
-        <job name="novaposhta_update_data" instance="\Yu\NovaPoshta\Cron\Update" method="execute">
-            <schedule>0 0 * * *</schedule>
+        <job name="yu_novaposhta_directory_import" instance="Yu\NovaPoshta\Cron\ImportDirectory" method="execute">
+            <schedule>0 3 * * *</schedule>
+        </job>
+        <job name="yu_novaposhta_tracking" instance="Yu\NovaPoshta\Cron\UpdateTracking" method="execute">
+            <schedule>0 */2 * * *</schedule>
         </job>
     </group>
 </config>

@@ -1,126 +1,83 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Api\Data;
 
+/**
+ * City from the local Nova Poshta directory.
+ *
+ * @api
+ */
 interface CityInterface
 {
     /**
-     * Get ID
+     * Get ID.
      *
-     * @return int|null
+     * @return int|null changes on re-import, use the Ref to refer to a city
      */
-    public function getId();
-    
+    public function getId(): ?int;
+
     /**
-     * Get identifier
+     * Get Ref.
+     *
+     * @return string Nova Poshta Ref
+     */
+    public function getRef(): string;
+
+    /**
+     * Get name.
+     *
+     * @return string name in the store language
+     */
+    public function getName(): string;
+
+    /**
+     * Get name ua.
      *
      * @return string
      */
-    public function getIdentifier();
-    
+    public function getNameUa(): string;
+
     /**
-     * Get City Identifier
+     * Get name ru.
      *
      * @return string|null
      */
-    public function getRef();
-    
+    public function getNameRu(): ?string;
+
     /**
-     * Get City Name UA
+     * Get type.
+     *
+     * @return string|null settlement type in the store language
+     */
+    public function getType(): ?string;
+
+    /**
+     * Get area Ref.
      *
      * @return string|null
      */
-    public function getNameUa();
-    
+    public function getAreaRef(): ?string;
+
     /**
-     * Get City Name RU
+     * Get area.
      *
-     * @return string|null
+     * @return string|null region in the store language
      */
-    public function getNameRu();
-    
+    public function getArea(): ?string;
+
     /**
-     * Get area
+     * Get warehouse count.
      *
-     * @return string|null
+     * @return int selectable points in the city
      */
-    public function getArea();
-    
+    public function getWarehouseCount(): int;
+
     /**
-     * Get Type UA
+     * Get updated at.
      *
-     * @return string|null
+     * @return string|null UTC, Y-m-d H:i:s
      */
-    public function getTypeUa();
-    
-    /**
-     * Get Type RU
-     *
-     * @return string|null
-     */
-    public function getTypeRu();
-    
-    /**
-     * Set ID
-     *
-     * @param int $id
-     * @return CityInterface
-     */
-    public function setId($id);
-    
-    /**
-     * Set identifier
-     *
-     * @param string $identifier
-     * @return CityInterface
-     */
-    public function setIdentifier($identifier);
-    
-    /**
-     * Set City Identifier
-     *
-     * @param string $ref
-     * @return CityInterface
-     */
-    public function setRef($ref);
-    
-    /**
-     * Set City Name UA
-     *
-     * @param string $nameUa
-     * @return CityInterface
-     */
-    public function setNameUa($nameUa);
-    
-    /**
-     * Set City Name RU
-     *
-     * @param string $nameRu
-     * @return CityInterface
-     */
-    public function setNameRu($nameRu);
-    
-    /**
-     * Set area
-     *
-     * @param string $area
-     * @return CityInterface
-     */
-    public function setArea($area);
-    
-    /**
-     * Set Type UA
-     *
-     * @param string $typeUa
-     * @return CityInterface
-     */
-    public function setTypeUa($typeUa);
-    
-    /**
-     * Set Type RU
-     *
-     * @param string $typeRu
-     * @return CityInterface
-     */
-    public function setTypeRu($typeRu);
+    public function getUpdatedAt(): ?string;
 }

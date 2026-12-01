@@ -1,0 +1,119 @@
+<?php
+/**
+ * @var \Yu\NovaPoshta\Block\Adminhtml\Order\View\Delivery $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<section class="admin__page-section yu-novaposhta-order">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Nova Poshta')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <div class="admin__page-section-item">
+            <table class="admin__table-secondary">
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Delivery')) ?></th>
+                    <td><?= $escaper->escapeHtml($block->getMethodLabel()) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('City')) ?></th>
+                    <td><?= $escaper->escapeHtml((string)$block->getCityName()) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Destination')) ?></th>
+                    <td><?= $escaper->escapeHtml((string)$block->getDestination()) ?></td>
+                </tr>
+                <?php if ($block->getCarrierCost() !== null): ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Nova Poshta tariff')) ?></th>
+                        <td><?= $escaper->escapeHtml($block->getCarrierCost()) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Who pays')) ?></th>
+                    <td><?= $escaper->escapeHtml($block->getPayerLabel()) ?></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="yu-novaposhta-order__waybills">
+        <?php $documents = $block->getDocuments(); ?>
+        <?php if ($documents): ?>
+            <table class="data-table admin__table-primary">
+                <thead>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Waybill')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Expected')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Actions')) ?></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($documents as $document): ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($document->getNumber()) ?></td>
+                        <td>
+                            <?= $escaper->escapeHtml((string)($document->getStatusText() ?? __('Created'))) ?>
+                            <?php if ($document->getStatusUpdatedAt()): ?>
+                                <br/><small><?= $escaper->escapeHtml($block->formatDate(
+                                    $document->getStatusUpdatedAt(),
+                                    \IntlDateFormatter::SHORT,
+                                    true
+                                )) ?></small>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml((string)$document->getEstimatedDeliveryDate()) ?></td>
+                        <td>
+                            <div class="yu-novaposhta-order__document-actions">
+                                <?php if ($block->canPrint()): ?>
+                                    <a href="<?= $escaper->escapeUrl($block->getPrintDocumentUrl($document)) ?>"
+                                       target="_blank"><?= $escaper->escapeHtml(__('Print Waybill')) ?></a>
+                                    <a href="<?= $escaper->escapeUrl($block->getPrintMarkingUrl($document)) ?>"
+                                       target="_blank"><?= $escaper->escapeHtml(__('Print Label')) ?></a>
+                                <?php endif; ?>
+                                <?php if ($block->canPrint()): ?>
+                                    <form method="post" class="yu-novaposhta-inline-form"
+                                          action="<?= $escaper->escapeUrl($block->getUpdateStatusUrl()) ?>">
+                                        <?= $block->getBlockHtml('formkey') ?>
+                                        <input type="hidden" name="id" value="<?= (int)$document->getId() ?>"/>
+                                        <button type="submit" class="action-secondary">
+                                            <span><?= $escaper->escapeHtml(__('Update Status')) ?></span>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($block->canDelete()): ?>
+                                    <form method="post" action="<?= $escaper->escapeUrl($block->getDeleteUrl()) ?>"
+                                          class="yu-novaposhta-inline-form yu-novaposhta-delete-form">
+                                        <?= $block->getBlockHtml('formkey') ?>
+                                        <input type="hidden" name="id" value="<?= (int)$document->getId() ?>"/>
+                                        <?php $number = $document->getNumber() ?>
+                                        <?php $confirm = __('Delete waybill %1 in Nova Poshta?', $number) ?>
+                                        <button type="submit" class="action-secondary"
+                                                data-confirm="<?= $escaper->escapeHtmlAttr($confirm) ?>">
+                                            <span><?= $escaper->escapeHtml(__('Delete')) ?></span>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+        <?php if ($block->canCreate()): ?>
+            <div class="yu-novaposhta-order__actions">
+                <a class="action-primary" href="<?= $escaper->escapeUrl($block->getCreateUrl()) ?>">
+                    <span><?= $escaper->escapeHtml(__('Create Waybill')) ?></span>
+                </a>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+<script type="text/x-magento-init">
+    {
+        ".yu-novaposhta-delete-form button[data-confirm]": {
+            "Yu_NovaPoshta/js/confirm-submit": {}
+        }
+    }
+</script>

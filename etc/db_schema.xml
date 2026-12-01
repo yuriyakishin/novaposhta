@@ -1,58 +1,171 @@
 <?xml version="1.0"?>
-
 <schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
-    <table name="novaposhta_city" resource="default" engine="innodb" comment="For module Yu_NovaPoshta. Cities.">
-        <column xsi:type="int" name="city_id" padding="10" unsigned="true" nullable="false" identity="true"
-                comment="Entity ID"/>
-        <column xsi:type="varchar" name="ref" nullable="false" length="36" comment="City Identifier"/>
-        <column xsi:type="varchar" name="name_ua" nullable="false" length="50" comment="City Name UA"/>
-        <column xsi:type="varchar" name="name_ru" nullable="false" length="50" comment="City Name RU"/>
-        <column xsi:type="varchar" name="area" nullable="false" length="36" comment="Area"/>
-        <column xsi:type="varchar" name="type_ua" nullable="false" length="36" comment="Type UA"/>
-        <column xsi:type="varchar" name="type_ru" nullable="false" length="36" comment="Type RU"/>
-        
+    <table name="novaposhta_city" resource="default" engine="innodb" comment="Nova Poshta Cities">
+        <column xsi:type="int" name="city_id" unsigned="true" nullable="false" identity="true" comment="City ID"/>
+        <column xsi:type="varchar" name="ref" nullable="false" length="36" comment="Nova Poshta Ref"/>
+        <column xsi:type="varchar" name="name_ua" nullable="false" length="100" comment="Name in Ukrainian"/>
+        <column xsi:type="varchar" name="name_ru" nullable="true" length="100" comment="Name in Russian"/>
+        <column xsi:type="varchar" name="type_ua" nullable="true" length="50" comment="Settlement Type in Ukrainian"/>
+        <column xsi:type="varchar" name="type_ru" nullable="true" length="50" comment="Settlement Type in Russian"/>
+        <column xsi:type="varchar" name="area_ref" nullable="true" length="36" comment="Area Ref"/>
+        <column xsi:type="varchar" name="area_ua" nullable="true" length="100" comment="Area in Ukrainian"/>
+        <column xsi:type="varchar" name="area_ru" nullable="true" length="100" comment="Area in Russian"/>
+        <column xsi:type="int" name="np_city_id" unsigned="true" nullable="true" comment="Nova Poshta City ID"/>
+        <column xsi:type="int" name="warehouse_count" unsigned="true" nullable="false" default="0"
+                comment="Selectable Points"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Imported At"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="city_id"/>
         </constraint>
-        
-        <index referenceId="CITY_IDENTIFIER" indexType="btree">
+        <constraint xsi:type="unique" referenceId="YU_NOVAPOSHTA_CITY_REF">
             <column name="ref"/>
-        </index>
-        
-        <index referenceId="CITY_NAME" indexType="fulltext">
+        </constraint>
+        <index referenceId="YU_NOVAPOSHTA_CITY_NAME_UA" indexType="btree">
             <column name="name_ua"/>
+        </index>
+        <index referenceId="YU_NOVAPOSHTA_CITY_NAME_RU" indexType="btree">
             <column name="name_ru"/>
         </index>
+        <index referenceId="YU_NOVAPOSHTA_CITY_WAREHOUSE_COUNT" indexType="btree">
+            <column name="warehouse_count"/>
+        </index>
     </table>
-    
-    <table name="novaposhta_warehouse" resource="default" engine="innodb" comment="For module Yu_NovaPoshta. Warehouses.">
-        <column xsi:type="int" name="warehouse_id" padding="10" unsigned="true" nullable="false" identity="true"
-                comment="Entity ID"/>
-        <column xsi:type="varchar" name="ref" nullable="false" length="36" comment="Warehouse Identifier"/>
-        <column xsi:type="varchar" name="city_ref" nullable="false" length="36" comment="City Identifier"/>
-        <column xsi:type="varchar" name="name_ua" nullable="false" length="99" comment="Warehouse Name UA"/>
-        <column xsi:type="varchar" name="name_ru" nullable="false" length="99" comment="Warehouse Name RU"/>
-        <column xsi:type="int" name="number" nullable="false" unsigned="true" comment="Warehouse number"/>
-        
+
+    <table name="novaposhta_warehouse" resource="default" engine="innodb" comment="Nova Poshta Points">
+        <column xsi:type="int" name="warehouse_id" unsigned="true" nullable="false" identity="true"
+                comment="Point ID"/>
+        <column xsi:type="varchar" name="ref" nullable="false" length="36" comment="Nova Poshta Ref"/>
+        <column xsi:type="varchar" name="city_ref" nullable="false" length="36" comment="City Ref"/>
+        <column xsi:type="int" name="number" unsigned="true" nullable="true" comment="Point Number"/>
+        <column xsi:type="varchar" name="category" nullable="false" length="32" comment="CategoryOfWarehouse"/>
+        <column xsi:type="varchar" name="type_ref" nullable="true" length="36" comment="TypeOfWarehouse"/>
+        <column xsi:type="varchar" name="post_machine_type" nullable="true" length="32" comment="PostMachineType"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="32" comment="WarehouseStatus"/>
+        <column xsi:type="smallint" name="deny_to_select" unsigned="true" nullable="false" default="0"
+                comment="DenyToSelect"/>
+        <column xsi:type="varchar" name="name_ua" nullable="false" length="255" comment="Name in Ukrainian"/>
+        <column xsi:type="varchar" name="name_ru" nullable="true" length="255" comment="Name in Russian"/>
+        <column xsi:type="varchar" name="address_ua" nullable="true" length="255" comment="Address in Ukrainian"/>
+        <column xsi:type="varchar" name="address_ru" nullable="true" length="255" comment="Address in Russian"/>
+        <column xsi:type="varchar" name="postcode" nullable="true" length="10" comment="Postcode"/>
+        <column xsi:type="decimal" name="max_weight_total" scale="2" precision="10" unsigned="false" nullable="true"
+                comment="Max Parcel Weight, kg"/>
+        <column xsi:type="decimal" name="max_weight_place" scale="2" precision="10" unsigned="false" nullable="true"
+                comment="Max Place Weight, kg"/>
+        <column xsi:type="int" name="max_width" unsigned="true" nullable="true" comment="Max Width, cm"/>
+        <column xsi:type="int" name="max_height" unsigned="true" nullable="true" comment="Max Height, cm"/>
+        <column xsi:type="int" name="max_length" unsigned="true" nullable="true" comment="Max Length, cm"/>
+        <column xsi:type="decimal" name="max_declared_cost" scale="2" precision="12" unsigned="false"
+                nullable="true" comment="Max Declared Cost"/>
+        <column xsi:type="smallint" name="payment_access" unsigned="true" nullable="false" default="0"
+                comment="PaymentAccess"/>
+        <column xsi:type="smallint" name="can_get_money_transfer" unsigned="true" nullable="false" default="0"
+                comment="CanGetMoneyTransfer"/>
+        <column xsi:type="text" name="schedule" nullable="true" comment="Schedule JSON"/>
+        <column xsi:type="decimal" name="latitude" scale="7" precision="10" unsigned="false" nullable="true"
+                comment="Latitude"/>
+        <column xsi:type="decimal" name="longitude" scale="7" precision="10" unsigned="false" nullable="true"
+                comment="Longitude"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Imported At"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="warehouse_id"/>
         </constraint>
-        
-        <index referenceId="WAREHOUSE_IDENTIFIER" indexType="btree">
+        <constraint xsi:type="unique" referenceId="YU_NOVAPOSHTA_WAREHOUSE_REF">
             <column name="ref"/>
+        </constraint>
+        <index referenceId="YU_NOVAPOSHTA_WAREHOUSE_SEARCH" indexType="btree">
             <column name="city_ref"/>
-        </index>
-        
-        <index referenceId="WAREHOUSE_NAME" indexType="fulltext">
-            <column name="name_ua"/>
-            <column name="name_ru"/>
+            <column name="category"/>
+            <column name="status"/>
+            <column name="deny_to_select"/>
+            <column name="number"/>
         </index>
     </table>
+
     <table name="quote_address">
-        <column xsi:type="varchar" name="city_novaposhta_ref" nullable="true" length="36" comment="NovaPoshta City Ref"/>
-        <column xsi:type="int" name="warehouse_novaposhta_id" nullable="true" comment="NovaPoshta Warehouse Id"/>
-        <column xsi:type="varchar" name="warehouse_novaposhta_address" nullable="true" length="255" comment="NovaPoshta Warehouse Address"/>
+        <column xsi:type="varchar" name="novaposhta_service_type" nullable="true" length="32"
+                comment="Nova Poshta ServiceType"/>
+        <column xsi:type="varchar" name="novaposhta_city_ref" nullable="true" length="36" comment="Nova Poshta City Ref"/>
+        <column xsi:type="varchar" name="novaposhta_warehouse_ref" nullable="true" length="36"
+                comment="Nova Poshta Point Ref"/>
+        <column xsi:type="varchar" name="novaposhta_warehouse_name" nullable="true" length="255"
+                comment="Nova Poshta Point Name"/>
+        <column xsi:type="varchar" name="novaposhta_street_ref" nullable="true" length="36"
+                comment="Nova Poshta Street Ref"/>
+        <column xsi:type="varchar" name="novaposhta_street_name" nullable="true" length="255"
+                comment="Nova Poshta Street Name"/>
+        <column xsi:type="varchar" name="novaposhta_house" nullable="true" length="20" comment="Nova Poshta House"/>
+        <column xsi:type="varchar" name="novaposhta_flat" nullable="true" length="20" comment="Nova Poshta Flat"/>
+        <column xsi:type="decimal" name="novaposhta_carrier_cost" scale="4" precision="20" unsigned="false"
+                nullable="true" comment="Nova Poshta Tariff, Base Currency"/>
     </table>
-    
+
+    <table name="sales_order_address">
+        <column xsi:type="varchar" name="novaposhta_service_type" nullable="true" length="32"
+                comment="Nova Poshta ServiceType"/>
+        <column xsi:type="varchar" name="novaposhta_city_ref" nullable="true" length="36" comment="Nova Poshta City Ref"/>
+        <column xsi:type="varchar" name="novaposhta_warehouse_ref" nullable="true" length="36"
+                comment="Nova Poshta Point Ref"/>
+        <column xsi:type="varchar" name="novaposhta_warehouse_name" nullable="true" length="255"
+                comment="Nova Poshta Point Name"/>
+        <column xsi:type="varchar" name="novaposhta_street_ref" nullable="true" length="36"
+                comment="Nova Poshta Street Ref"/>
+        <column xsi:type="varchar" name="novaposhta_street_name" nullable="true" length="255"
+                comment="Nova Poshta Street Name"/>
+        <column xsi:type="varchar" name="novaposhta_house" nullable="true" length="20" comment="Nova Poshta House"/>
+        <column xsi:type="varchar" name="novaposhta_flat" nullable="true" length="20" comment="Nova Poshta Flat"/>
+        <column xsi:type="decimal" name="novaposhta_carrier_cost" scale="4" precision="20" unsigned="false"
+                nullable="true" comment="Nova Poshta Tariff, Base Currency"/>
+    </table>
+
+    <table name="quote_shipping_rate">
+        <column xsi:type="decimal" name="novaposhta_carrier_cost" scale="4" precision="20" unsigned="false"
+                nullable="true" comment="Nova Poshta Tariff, Base Currency"/>
+        <column xsi:type="date" name="novaposhta_delivery_date" nullable="true" comment="Nova Poshta Delivery Date"/>
+    </table>
+
+    <table name="novaposhta_shipment" resource="sales" engine="innodb" comment="Nova Poshta Waybills">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Waybill ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="int" name="shipment_id" unsigned="true" nullable="true" comment="Shipment ID"/>
+        <column xsi:type="varchar" name="ttn_ref" nullable="false" length="36" comment="Nova Poshta Ref"/>
+        <column xsi:type="varchar" name="ttn_number" nullable="false" length="36" comment="Waybill Number"/>
+        <column xsi:type="varchar" name="service_type" nullable="true" length="32" comment="ServiceType"/>
+        <column xsi:type="decimal" name="cost" scale="2" precision="12" unsigned="false" nullable="true"
+                comment="Delivery Cost, UAH"/>
+        <column xsi:type="decimal" name="cod_amount" scale="2" precision="12" unsigned="false" nullable="true"
+                comment="Cash on Delivery, UAH"/>
+        <column xsi:type="date" name="estimated_delivery_date" nullable="true" comment="Estimated Delivery"/>
+        <column xsi:type="smallint" name="status_code" unsigned="true" nullable="true" comment="Tracking Status Code"/>
+        <column xsi:type="varchar" name="status_text" nullable="true" length="255" comment="Tracking Status"/>
+        <column xsi:type="timestamp" name="status_updated_at" nullable="true" comment="Status Checked At"/>
+        <column xsi:type="smallint" name="is_final" unsigned="true" nullable="false" default="0"
+                comment="Tracking Finished"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="YU_NOVAPOSHTA_SHIPMENT_TTN_REF">
+            <column name="ttn_ref"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="YU_NOVAPOSHTA_SHIPMENT_ORDER_ID_SALES_ORDER_ENTITY_ID"
+                    table="novaposhta_shipment" column="order_id" referenceTable="sales_order"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="YU_NOVAPOSHTA_SHIPMENT_SHIPMENT_ID_SALES_SHIPMENT_ENTITY_ID"
+                    table="novaposhta_shipment" column="shipment_id" referenceTable="sales_shipment"
+                    referenceColumn="entity_id" onDelete="SET NULL"/>
+        <index referenceId="YU_NOVAPOSHTA_SHIPMENT_TTN_NUMBER" indexType="btree">
+            <column name="ttn_number"/>
+        </index>
+        <index referenceId="YU_NOVAPOSHTA_SHIPMENT_IS_FINAL_STATUS_UPDATED_AT" indexType="btree">
+            <column name="is_final"/>
+            <column name="status_updated_at"/>
+        </index>
+    </table>
 </schema>

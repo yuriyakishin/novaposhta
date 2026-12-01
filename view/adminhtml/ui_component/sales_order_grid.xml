@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <listingToolbar name="listing_top">
+        <massaction name="listing_massaction">
+            <action name="yu_novaposhta_create">
+                <settings>
+                    <url path="novaposhta/internetDocument/massCreate"/>
+                    <type>yu_novaposhta_create</type>
+                    <label translate="true">Create Nova Poshta Waybills</label>
+                </settings>
+            </action>
+            <action name="yu_novaposhta_print_documents">
+                <settings>
+                    <url path="novaposhta/internetDocument/massPrintDocuments"/>
+                    <type>yu_novaposhta_print_documents</type>
+                    <label translate="true">Print Nova Poshta Waybills</label>
+                </settings>
+            </action>
+            <action name="yu_novaposhta_print_markings">
+                <settings>
+                    <url path="novaposhta/internetDocument/massPrintMarkings"/>
+                    <type>yu_novaposhta_print_markings</type>
+                    <label translate="true">Print Nova Poshta Labels</label>
+                </settings>
+            </action>
+        </massaction>
+    </listingToolbar>
+</listing>

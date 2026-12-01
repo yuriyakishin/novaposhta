@@ -1,21 +1,74 @@
 <?xml version="1.0"?>
-
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
-    <route url="/V1/novaposhta/city" method="POST">
-        <service class="Yu\NovaPoshta\Api\CityRepositoryInterface" method="getJsonByCityName"/>
+    <route url="/V1/novaposhta/cities" method="GET">
+        <service class="Yu\NovaPoshta\Api\CitySearchInterface" method="search"/>
         <resources>
             <resource ref="anonymous"/>
         </resources>
     </route>
-    <route url="/V1/novaposhta/warehouses" method="POST">
-        <service class="Yu\NovaPoshta\Api\WarehouseRepositoryInterface" method="getJsonByCityRef"/>
+    <route url="/V1/novaposhta/streets" method="GET">
+        <service class="Yu\NovaPoshta\Api\StreetSearchInterface" method="search"/>
         <resources>
             <resource ref="anonymous"/>
         </resources>
     </route>
-    <route url="/V1/novaposhta/warehouses-by-city-name" method="POST">
-        <service class="Yu\NovaPoshta\Api\WarehouseRepositoryInterface" method="getJsonByCityName"/>
+    <route url="/V1/carts/mine/novaposhta/warehouses" method="GET">
+        <service class="Yu\NovaPoshta\Api\CartWarehouseSearchInterface" method="search"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/guest-carts/:cartId/novaposhta/warehouses" method="GET">
+        <service class="Yu\NovaPoshta\Api\GuestCartWarehouseSearchInterface" method="search"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/carts/mine/novaposhta/payment-method" method="PUT">
+        <service class="Yu\NovaPoshta\Api\CartPaymentMethodInterface" method="set"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/guest-carts/:cartId/novaposhta/payment-method" method="PUT">
+        <service class="Yu\NovaPoshta\Api\GuestCartPaymentMethodInterface" method="set"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/carts/mine/novaposhta/delivery" method="GET">
+        <service class="Yu\NovaPoshta\Api\CartDeliveryManagementInterface" method="get"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/carts/mine/novaposhta/delivery" method="POST">
+        <service class="Yu\NovaPoshta\Api\CartDeliveryManagementInterface" method="set"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/guest-carts/:cartId/novaposhta/delivery" method="GET">
+        <service class="Yu\NovaPoshta\Api\GuestCartDeliveryManagementInterface" method="get"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/guest-carts/:cartId/novaposhta/delivery" method="POST">
+        <service class="Yu\NovaPoshta\Api\GuestCartDeliveryManagementInterface" method="set"/>
         <resources>
             <resource ref="anonymous"/>
         </resources>

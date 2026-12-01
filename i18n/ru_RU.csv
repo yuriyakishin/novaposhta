@@ -1,7 +1,191 @@
-"select city", "Введите свой город"
-"choose a branch", "Введите отделение"
-"Enter address", "Введите адрес"
-"Доставка Новой Почтой", "Доставка Новой Почтой"
-"Введите для поиска адрес или номер отделения", "Введите для поиска адрес или номер отделения"
-"Введите адрес для доставки курьером","Введите адрес для доставки курьером"
-"Найти свой город для доставки Новой Почтой", "Найти свой город для доставки Новой Почтой"
+Create Waybill,Создать ТТН
+Waybill,ТТН
+"Weight, kg","Вес, кг"
+Places,Количество мест
+"Width, cm","Ширина, см"
+"Height, cm","Высота, см"
+"Length, cm","Длина, см"
+"Declared Value, UAH","Объявленная стоимость, грн"
+Description,Описание
+Who Pays Delivery,Кто платит за доставку
+Shop,Магазин
+Customer,Покупатель
+Delivery Payment,Оплата доставки
+Cash,Наличные
+Non-cash (contract),Безналичный расчёт (по договору)
+"Cash on Delivery, UAH","Наложенный платёж, грн"
+Leave empty for no cash on delivery.,"Оставьте пустым, если без наложенного платежа."
+Send Date,Дата отправки
+Another parcel,Ещё одна посылка
+Tick to create one more waybill for an order that already has one.,"Отметьте, чтобы создать ещё одну ТТН для заказа, у которого она уже есть."
+To a branch,В отделение
+To a parcel locker,В почтомат
+Courier to the door,Курьером до двери
+No delivery data,Нет данных доставки
+apt. %1,кв. %1
+The customer pays delivery and cash on delivery fee on pickup,Покупатель платит за доставку и комиссию наложенного платежа при получении
+The shop pays delivery,Доставку оплачивает магазин
+Cities,Города
+Points,Отделения и почтоматы
+"last import %1: %2 saved, %3 removed","последний импорт %1: сохранено %2, удалено %3"
+stale rows kept because the answer looked incomplete,"устаревшие записи оставлены, так как ответ похож на неполный"
+never imported,ещё не импортировалось
+last attempt %1 failed: %2,последняя попытка %1 не удалась: %2
+"Directory updated: %1 cities, %2 points.","Справочник обновлён: городов — %1, отделений и почтоматов — %2."
+Waybill %1 deleted.,ТТН %1 удалена.
+Waybills created: %1.,Создано ТТН: %1.
+%1 order(s) skipped: not Nova Poshta or a waybill already exists.,Пропущено заказов: %1 — не Новая Почта или ТТН уже есть.
+The selected orders have no Nova Poshta waybills.,У выбранных заказов нет ТТН Новой Почты.
+Create Nova Poshta Waybill,Создать ТТН Новой Почты
+Waybill %1 created.,ТТН %1 создана.
+Waybill %1: %2,ТТН %1: %2
+Nova Poshta API key is not configured.,Не указан ключ API Новой Почты.
+(free with online payment),(бесплатно при оплате онлайн)
+-- Please Select --,-- Выберите --
+By store locale,По языку магазина
+Ukrainian,Украинский
+Russian,Русский
+-- Not Used --,-- Не используется --
+I hand parcels in at a branch,Я сдаю посылки в отделении
+A courier picks parcels up,Посылки забирает курьер
+Choose a Nova Poshta delivery method.,Выберите способ доставки Новой Почтой.
+Nova Poshta does not deliver to this city. Choose the city from the list.,Новая Почта не доставляет в этот город. Выберите город из списка.
+Enter the street and house number for courier delivery.,Укажите улицу и номер дома для курьерской доставки.
+Choose a Nova Poshta point from the list for this city.,Выберите отделение или почтомат Новой Почты из списка для этого города.
+Another Nova Poshta directory import is already running.,Импорт справочника Новой Почты уже выполняется.
+Nova Poshta directory import failed: %1,Не удалось импортировать справочник Новой Почты: %1
+Order %1 has no Nova Poshta delivery data.,В заказе %1 нет данных доставки Новой Почты.
+Enter the box size: parcel lockers need it.,Укажите размеры коробки: для почтомата они обязательны.
+Fill in the sender in Stores > Configuration > Sales > Delivery Methods > Nova Poshta > Sender and Waybills.,Заполните отправителя: Stores > Configuration > Sales > Delivery Methods > Nova Poshta > Sender and Waybills.
+Nova Poshta has no service type %1.,У Новой Почты нет типа услуги %1.
+A waybill for order %1 is being created right now.,ТТН для заказа %1 прямо сейчас создаётся.
+"Order %1 already has waybill %2. Tick ""Another parcel"" to create one more.","Для заказа %1 уже есть ТТН %2. Отметьте «Ещё одна посылка», чтобы создать ещё одну."
+Nova Poshta refused the waybill: %1,Новая Почта не приняла ТТН: %1
+Nova Poshta did not answer. The waybill may have been created: check your Nova Poshta account before trying again.,"Новая Почта не ответила. ТТН могла создаться: проверьте кабинет Новой Почты, прежде чем пробовать снова."
+Waybill %1 was created in Nova Poshta but could not be saved here: %2,"ТТН %1 создана в Новой Почте, но не удалось сохранить её здесь: %2"
+Nova Poshta did not delete waybill %1: %2,Новая Почта не удалила ТТН %1: %2
+Nova Poshta did not answer: %1,Новая Почта не ответила: %1
+Nova Poshta did not confirm deleting waybill %1.,Новая Почта не подтвердила удаление ТТН %1.
+Order %1 is not shipped by Nova Poshta.,Заказ %1 доставляется не Новой Почтой.
+Nova Poshta did not return the waybill PDF: %1,Новая Почта не вернула PDF ТТН: %1
+Nova Poshta did not return the labels: %1,Новая Почта не вернула наклейки: %1
+Choose waybills to print.,Выберите ТТН для печати.
+The order has no Nova Poshta city.,В заказе не указан город Новой Почты.
+The order has no Nova Poshta point.,В заказе не указано отделение или почтомат Новой Почты.
+The order has no street and house for courier delivery.,В заказе нет улицы и дома для курьерской доставки.
+Could not save the Nova Poshta waybill: %1,Не удалось сохранить ТТН Новой Почты: %1
+The payment method is not available.,Этот способ оплаты недоступен.
+Nova Poshta did not return the status: %1,Новая Почта не вернула статус: %1
+Nova Poshta: parcel %1 was received by the customer.,Новая Почта: посылка %1 получена покупателем.
+Choose the Nova Poshta delivery again on the shipping step.,Выберите доставку Новой Почтой ещё раз на шаге доставки.
+The chosen Nova Poshta point no longer takes this parcel. Choose another point on the shipping step.,Выбранное отделение или почтомат больше не принимает эту посылку. Выберите другое на шаге доставки.
+Nova Poshta,Новая Почта
+Delivery,Доставка
+City,Город
+Destination,Куда
+Nova Poshta tariff,Тариф Новой Почты
+Who pays,Кто платит
+Status,Статус
+Expected,Ожидается
+Actions,Действия
+Created,Создано
+Print Waybill,Печать ТТН
+Print Label,Печать наклейки
+Update Status,Обновить статус
+Delete waybill %1 in Nova Poshta?,Удалить ТТН %1 в Новой Почте?
+Delete,Удалить
+Cities with points: %1. Selectable points: %2.,Городов с отделениями: %1. Доступных отделений и почтоматов: %2.
+Update Directory Now,Обновить справочник сейчас
+"Updating. This can take a few minutes, keep the page open.","Обновляем. Это может занять несколько минут, не закрывайте страницу."
+The request failed. Check var/log/yu_novaposhta.log.,Запрос не удался. Проверьте var/log/yu_novaposhta.log.
+Waybill %1,ТТН %1
+expected %1,ожидается %1
+Nova Poshta point,Отделение или почтомат
+For residents of the building only,Только для жителей дома
+Street,Улица
+House,Дом
+Apartment,Квартира
+Point number or address,Номер или адрес
+Popular cities,Популярные города
+Place Order,Оформить заказ
+Choose a Nova Poshta point from the list.,Выберите отделение или почтомат из списка.
+Field %1 is required.,Поле «%1» обязательно.
+Expected delivery: %1,Ожидаемая доставка: %1
+Nova Poshta will charge the delivery and the money transfer fee on pickup.,Новая Почта возьмёт стоимость доставки и комиссию за денежный перевод при получении.
+Nova Poshta will charge the delivery (about %1) and the money transfer fee on pickup.,Новая Почта возьмёт стоимость доставки (около %1) и комиссию за денежный перевод при получении.
+Create Waybills,Создание ТТН
+Print Waybills and Labels,Печать ТТН и наклеек
+Delete Waybills,Удаление ТТН
+Update Directory,Обновление справочника
+Enabled,Включено
+API Key,Ключ API
+Create the key in your Nova Poshta business account (Settings → Security).,Создайте ключ в бизнес-кабинете Новой Почты (Настройки → Безопасность).
+Title,Название
+Sort Order,Порядок сортировки
+Delivery Methods,Способы доставки
+Method Name: Branch,Название способа: отделение
+Method Name: Parcel Locker,Название способа: почтомат
+Method Name: Courier,Название способа: курьер
+Sender City,Город отправителя
+Nova Poshta tariffs are calculated from this city. The list fills after the directory import.,Тарифы Новой Почты считаются от этого города. Список заполнится после импорта справочника.
+Quick-Pick Cities,Города для быстрого выбора
+Shown as buttons above the city field at checkout.,Показываются кнопками над полем города при оформлении.
+Branch: Fixed Price,Отделение: фиксированная цена
+Leave empty to use the Nova Poshta tariff. 0 means free.,"Оставьте пустым, чтобы брать тариф Новой Почты. 0 — бесплатно."
+Branch: Free from Order Amount,Отделение: бесплатно от суммы
+Goods total after discounts. Leave empty to disable.,"Сумма товаров после скидок. Оставьте пустым, чтобы отключить."
+Branch: Price When the Tariff Is Unavailable,"Отделение: цена, когда тариф недоступен"
+Used when the Nova Poshta API does not answer. Leave empty to hide the method then.,"Используется, когда API Новой Почты не отвечает. Пусто — тогда способ скрывается."
+Parcel Locker: Fixed Price,Почтомат: фиксированная цена
+Parcel Locker: Free from Order Amount,Почтомат: бесплатно от суммы
+Parcel Locker: Price When the Tariff Is Unavailable,"Почтомат: цена, когда тариф недоступен"
+Courier: Fixed Price,Курьер: фиксированная цена
+Courier: Free from Order Amount,Курьер: бесплатно от суммы
+Courier: Price When the Tariff Is Unavailable,"Курьер: цена, когда тариф недоступен"
+"Default Parcel Weight, kg","Вес посылки по умолчанию, кг"
+Used when the products in the cart have no weight.,"Используется, когда у товаров в корзине нет веса."
+"Width Attribute, cm","Атрибут ширины, см"
+"Height Attribute, cm","Атрибут высоты, см"
+"Length Attribute, cm","Атрибут длины, см"
+"With all three set, points where the box does not fit are hidden.","Если заданы все три, отделения и почтоматы, куда коробка не влезает, скрываются."
+Show Delivery Date,Показывать дату доставки
+Language of City and Point Names,Язык названий городов и отделений
+Sender and Waybills,Отправитель и ТТН
+Save the API key and the sender city first; the lists below come from your Nova Poshta account.,Сначала сохраните ключ API и город отправителя: списки ниже берутся из вашего кабинета Новой Почты.
+Sender,Отправитель
+"After choosing, save the configuration to load its contact persons and addresses.","После выбора сохраните настройки, чтобы загрузить контактных лиц и адреса."
+Contact Person,Контактное лицо
+Sender Phone,Телефон отправителя
+Leave empty to use the contact person's phone. Format: 380XXXXXXXXX.,"Оставьте пустым, чтобы брать телефон контактного лица. Формат: 380XXXXXXXXX."
+How You Send,Как вы отправляете
+Sender Branch,Отделение отправителя
+Branches of the sender city; change the city and save to refresh the list.,"Отделения города отправителя; измените город и сохраните, чтобы обновить список."
+Pickup Address,Адрес для забора
+Empty list: add the address in your Nova Poshta account first.,Список пуст: сначала добавьте адрес в кабинете Новой Почты.
+Label Size,Размер наклейки
+Waybill Description,Описание груза в ТТН
+%1 is replaced with the order number.,%1 заменяется номером заказа.
+Ship Next Day After,Отправка следующим днём после
+Waybills created after this hour (Kyiv time) are dated tomorrow.,"ТТН, созданные после этого часа (по Киеву), датируются завтрашним днём."
+"Default Box Width, cm","Ширина коробки по умолчанию, см"
+"Default Box Height, cm","Высота коробки по умолчанию, см"
+"Default Box Length, cm","Длина коробки по умолчанию, см"
+Used when the products have no size; parcel lockers require one.,"Используется, когда у товаров нет размеров; для почтомата размеры обязательны."
+Create Shipment with Tracking Number,Создавать отгрузку с трек-номером
+Email the Shipment to the Customer,Отправлять покупателю письмо об отгрузке
+"Stop Tracking After, Days","Прекратить отслеживание через, дней"
+"Waybills are checked every 2 hours until delivered, returned, lost or deleted, but not longer than this.","ТТН проверяются каждые 2 часа, пока посылка не получена, не возвращена, не утеряна или ТТН не удалена, но не дольше этого срока."
+"Stop Tracking ""Not Found"" Numbers After, Days","Прекратить отслеживание «не найденных» номеров через, дней"
+Directory of Cities and Points,Справочник городов и отделений
+Cash on Delivery (Nova Poshta),Наложенный платёж (Новая Почта)
+Offered only with Nova Poshta delivery. The delivery is removed from the order total: the customer pays it to Nova Poshta on pickup.,Предлагается только с доставкой Новой Почтой. Доставка не входит в сумму заказа: покупатель оплачивает её Новой Почте при получении.
+"Nova Poshta tariffs, delivery dates and street lookups.","Тарифы, даты доставки и поиск улиц Новой Почты."
+Create Nova Poshta Waybills,Создать ТТН Новой Почты
+Print Nova Poshta Waybills,Печать ТТН Новой Почты
+Print Nova Poshta Labels,Печать наклеек Новой Почты
+"Delivery point","Пункт доставки"
+Set the currency rate from the base currency to UAH in Stores > Currency Rates.,Задайте курс базовой валюты к гривне в Stores > Currency Rates.
+The order has no recipient first and last name.,В заказе нет имени и фамилии получателя.
+"Street ""%1"" is not in the Nova Poshta street list of the city. Correct the street in the order address.","Улицы ""%1"" нет в справочнике улиц Новой Почты для этого города. Исправьте улицу в адресе заказа."
+Nova Poshta refused the recipient: %1,Новая Почта не приняла получателя: %1
+Nova Poshta did not answer while saving the recipient. Try again.,Новая Почта не ответила при сохранении получателя. Попробуйте ещё раз.

@@ -1,10 +1,14 @@
 <?xml version="1.0"?>
-
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Api/etc/extension_attributes.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Api/etc/extension_attributes.xsd">
     <extension_attributes for="Magento\Quote\Api\Data\AddressInterface">
-        <attribute code="city_novaposhta_ref" type="string" />
-        <attribute code="warehouse_novaposhta_id" type="int" />
-        <attribute code="warehouse_novaposhta_address" type="string" />
-        <attribute code="novaposhta_check" type="int" />
+        <attribute code="novaposhta_delivery" type="Yu\NovaPoshta\Api\Data\DeliveryInterface"/>
+    </extension_attributes>
+    <extension_attributes for="Magento\Sales\Api\Data\OrderAddressInterface">
+        <attribute code="novaposhta_delivery" type="Yu\NovaPoshta\Api\Data\DeliveryInterface"/>
+    </extension_attributes>
+    <extension_attributes for="Magento\Quote\Api\Data\ShippingMethodInterface">
+        <attribute code="novaposhta_delivery_date" type="string"/>
+        <attribute code="novaposhta_carrier_cost" type="float"/>
     </extension_attributes>
 </config>

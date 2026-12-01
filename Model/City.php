@@ -1,128 +1,136 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Model;
 
 use Magento\Framework\Model\AbstractModel;
 use Yu\NovaPoshta\Api\Data\CityInterface;
+use Yu\NovaPoshta\Model\ResourceModel\City as CityResource;
 
 class City extends AbstractModel implements CityInterface
 {
+    // set by the repository: Config::LANGUAGE_UA or Config::LANGUAGE_RU
+    public const NAME_LANGUAGE = 'name_language';
 
-    protected function _construct()
-    {
-        $this->_init(\Yu\NovaPoshta\Model\ResourceModel\City::class);
-    }
-    
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getArea()
+    protected function _construct(): void
     {
-        return $this->getData('area');
+        $this->_init(CityResource::class);
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getIdentifier()
+    public function getId(): ?int
     {
-        return $this->getData('city_id');
+        $id = $this->getData('city_id');
+
+        return $id === null ? null : (int)$id;
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getNameRu()
+    public function getRef(): string
     {
-        return $this->getData('name_ru');
+        return (string)$this->getData('ref');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getNameUa()
+    public function getName(): string
     {
-        return $this->getData('name_ua');
+        return (string)$this->localized('name');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getRef()
+    public function getNameUa(): string
     {
-        return $this->getData('ref');
+        return (string)$this->getData('name_ua');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getTypeRu()
+    public function getNameRu(): ?string
     {
-        return $this->getData('type_ru');
+        return $this->stringOrNull('name_ru');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getTypeUa()
+    public function getType(): ?string
     {
-        return $this->getData('type_ua');
+        return $this->localized('type');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function setArea($area)
+    public function getAreaRef(): ?string
     {
-        return $this->setData('area', $area);
+        return $this->stringOrNull('area_ref');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function setIdentifier($identifier)
+    public function getArea(): ?string
     {
-        return $this->setData('city_id', $identifier);
+        return $this->localized('area');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function setNameRu($nameRu)
+    public function getWarehouseCount(): int
     {
-        return $this->setData('name_ru', $nameRu);
+        return (int)$this->getData('warehouse_count');
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function setNameUa($nameUa)
+    public function getUpdatedAt(): ?string
     {
-        return $this->setData('name_ua', $nameUa);
+        return $this->stringOrNull('updated_at');
     }
 
     /**
-     * {@inheritdoc}
+     * Name in the store language; Ukrainian when the Russian one is empty.
+     *
+     * @param string $field
+     * @return string|null
      */
-    public function setRef($ref)
+    private function localized(string $field): ?string
     {
-        return $this->setData('ref', $ref);
+        if ($this->getData(self::NAME_LANGUAGE) === Config::LANGUAGE_RU) {
+            $value = $this->stringOrNull($field . '_ru');
+            if ($value !== null) {
+                return $value;
+            }
+        }
+
+        return $this->stringOrNull($field . '_ua');
     }
 
     /**
-     * {@inheritdoc}
+     * Read a column as string; empty means null.
+     *
+     * @param string $key
+     * @return string|null
      */
-    public function setTypeRu($typeRu)
+    private function stringOrNull(string $key): ?string
     {
-        return $this->setData('type_ru', $typeRu);
-    }
+        $value = $this->getData($key);
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setTypeUa($typeUa)
-    {
-        return $this->setData('type_ua', $typeUa);
+        return $value === null || $value === '' ? null : (string)$value;
     }
-
 }

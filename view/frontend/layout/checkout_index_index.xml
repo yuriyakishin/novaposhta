@@ -1,8 +1,6 @@
-<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
-    <head>
-        <css src="Yu_NovaPoshta::css/select2.css"></css>
-        <css src="Yu_NovaPoshta::css/styles.css"></css>
-    </head>
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <referenceBlock name="checkout.root">
             <arguments>
@@ -10,6 +8,26 @@
                     <item name="components" xsi:type="array">
                         <item name="checkout" xsi:type="array">
                             <item name="children" xsi:type="array">
+                                <item name="sidebar" xsi:type="array">
+                                    <item name="children" xsi:type="array">
+                                        <item name="summary" xsi:type="array">
+                                            <item name="children" xsi:type="array">
+                                                <item name="totals" xsi:type="array">
+                                                    <item name="children" xsi:type="array">
+                                                        <item name="before_grandtotal" xsi:type="array">
+                                                            <item name="children" xsi:type="array">
+                                                                <item name="novaposhta-delivery-summary" xsi:type="array">
+                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/summary/delivery</item>
+                                                                    <item name="sortOrder" xsi:type="string">16</item>
+                                                                </item>
+                                                            </item>
+                                                        </item>
+                                                    </item>
+                                                </item>
+                                            </item>
+                                        </item>
+                                    </item>
+                                </item>
                                 <item name="steps" xsi:type="array">
                                     <item name="children" xsi:type="array">
                                         <item name="shipping-step" xsi:type="array">
@@ -26,102 +44,46 @@
                                                     </item>
                                                 </item>
                                                 <item name="shippingAddress" xsi:type="array">
-                                                    <item name="config" xsi:type="array">
-                                                        <item name="shippingMethodItemTemplate" xsi:type="string">Yu_NovaPoshta/shipping-method-item</item>
-                                                    </item>
                                                     <item name="children" xsi:type="array">
                                                         <item name="shipping-address-fieldset" xsi:type="array">
                                                             <item name="children" xsi:type="array">
-                                                                <item name="novaposhta_check" xsi:type="array">
-                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/novaposhta-check</item>
-                                                                    <item name="label" xsi:type="string"></item>
-                                                                    <item name="notice" xsi:type="string">Доставка Новой Почтой</item>
-                                                                    <item name="sortOrder" xsi:type="string">49</item>
-                                                                    <item name="dataScope" xsi:type="string">shippingAddress.custom_attributes.novaposhta_check</item>
-                                                                    <item name="multiple" xsi:type="boolean">false</item>
-                                                                    <item name="provider" xsi:type="string">checkoutProvider</item>
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="template" xsi:type="string">Yu_NovaPoshta/novaposhta-field</item>
-                                                                        <item name="customScope" xsi:type="string">shippingAddress</item>
-                                                                        <item name="elementTmpl" xsi:type="string">Yu_NovaPoshta/novaposhta-check</item>
-                                                                    </item>
-                                                                </item>
-                                                                <item name="city_novaposhta_ref" xsi:type="array">
-                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/city</item>
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="template" xsi:type="string">ui/form/field</item>
-                                                                        <item name="elementTmpl" xsi:type="string">Yu_NovaPoshta/city</item>
-                                                                        <item name="customScope" xsi:type="string">shippingAddress</item>
-                                                                        <item name="imports" xsi:type="array">
-                                                                            <item name="setOptions" xsi:type="string">index = checkoutProvider:dictionaries.city</item>
-                                                                        </item>
-                                                                        <item name="city_fast" xsi:type="array"></item>
-                                                                        <item name="visible" xsi:type="boolean">false</item>
-                                                                    </item>
-                                                                    <item name="dataScope" xsi:type="string">shippingAddress.city_novaposhta_ref</item>
-                                                                    <item name="provider" xsi:type="string">checkoutProvider</item>
-                                                                    <item name="sortOrder" xsi:type="string">50</item>
-                                                                    <item name="label" xsi:type="string">City</item>
-                                                                    <item name="validation" xsi:type="array">
-                                                                        <item name="required-entry" xsi:type="boolean">true</item>
-                                                                    </item>
-                                                                </item>
                                                                 <item name="city" xsi:type="array">
-                                                                    <item name="sortOrder" xsi:type="string">51</item>
+                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/form/element/city</item>
                                                                     <item name="config" xsi:type="array">
-                                                                        <item name="visible" xsi:type="boolean">true</item>
-                                                                    </item>
-                                                                </item>
-                                                                <item name="street" xsi:type="array">
-                                                                    <item name="sortOrder" xsi:type="string">52</item>
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="visible" xsi:type="boolean">true</item>
-                                                                    </item>
-                                                                </item>
-                                                                <item name="country_id" xsi:type="array">
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="visible" xsi:type="boolean">true</item>
-                                                                    </item>
-                                                                </item>
-                                                                <item name="postcode" xsi:type="array">
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="visible" xsi:type="boolean">true</item>
-                                                                    </item>
-                                                                </item>
-                                                                <item name="company" xsi:type="array">
-                                                                    <item name="sortOrder" xsi:type="string">80</item>
-                                                                    <item name="config" xsi:type="array">
-                                                                        <item name="visible" xsi:type="boolean">true</item>
+                                                                        <item name="elementTmpl" xsi:type="string">Yu_NovaPoshta/form/element/city</item>
                                                                     </item>
                                                                 </item>
                                                             </item>
                                                         </item>
-                                                        <!-- to warehouse -->
-                                                        <item name="novaposhta-form-storage-warehouse" xsi:type="array">
-                                                            <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/warehouse</item>
-                                                            <item name="displayArea" xsi:type="string">novaposhta-checkout-form-fields-warehouse</item>
-                                                            <item name="sortOrder" xsi:type="string">0</item>
-                                                            <item name="dataScope" xsi:type="string">shippingAddress.warehouse_novaposhta_id</item>
-                                                            <item name="provider" xsi:type="string">checkoutProvider</item>
-                                                            <item name="label" xsi:type="string"></item>
-                                                            <item name="config" xsi:type="array">
-                                                                <item name="template" xsi:type="string">Yu_NovaPoshta/warehouse</item>
+                                                        <item name="shippingAdditional" xsi:type="array">
+                                                            <item name="component" xsi:type="string">uiComponent</item>
+                                                            <item name="displayArea" xsi:type="string">shippingAdditional</item>
+                                                            <item name="children" xsi:type="array">
+                                                                <item name="novaposhta-delivery" xsi:type="array">
+                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/delivery</item>
+                                                                </item>
                                                             </item>
                                                         </item>
-                                                        <!-- / -->
-                                                        <!-- to door -->
-                                                        <item name="novaposhta-form-storage-door" xsi:type="array">
-                                                            <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/door</item>
-                                                            <item name="displayArea" xsi:type="string">novaposhta-checkout-form-fields-door</item>
-                                                            <item name="sortOrder" xsi:type="string">0</item>
-                                                            <item name="dataScope" xsi:type="string">shippingAddress.novaposhta_door</item>
-                                                            <item name="provider" xsi:type="string">checkoutProvider</item>
-                                                            <item name="label" xsi:type="string"></item>
-                                                            <item name="config" xsi:type="array">
-                                                                <item name="template" xsi:type="string">Yu_NovaPoshta/door</item>
+                                                    </item>
+                                                </item>
+                                            </item>
+                                        </item>
+                                        <item name="billing-step" xsi:type="array">
+                                            <item name="children" xsi:type="array">
+                                                <item name="payment" xsi:type="array">
+                                                    <item name="children" xsi:type="array">
+                                                        <item name="renders" xsi:type="array">
+                                                            <item name="children" xsi:type="array">
+                                                                <item name="novaposhta-payments" xsi:type="array">
+                                                                    <item name="component" xsi:type="string">Yu_NovaPoshta/js/view/payment/novaposhta-cod</item>
+                                                                    <item name="methods" xsi:type="array">
+                                                                        <item name="novaposhta_cod" xsi:type="array">
+                                                                            <item name="isBillingAddressRequired" xsi:type="boolean">true</item>
+                                                                        </item>
+                                                                    </item>
+                                                                </item>
                                                             </item>
                                                         </item>
-                                                        <!-- / -->
                                                     </item>
                                                 </item>
                                             </item>

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Sales::sales">
+                    <resource id="Yu_NovaPoshta::novaposhta" title="Nova Poshta" translate="title" sortOrder="100">
+                        <resource id="Yu_NovaPoshta::internet_document_create" title="Create Waybills"
+                                  translate="title" sortOrder="10"/>
+                        <resource id="Yu_NovaPoshta::internet_document_print" title="Print Waybills and Labels"
+                                  translate="title" sortOrder="20"/>
+                        <resource id="Yu_NovaPoshta::internet_document_delete" title="Delete Waybills"
+                                  translate="title" sortOrder="30"/>
+                        <resource id="Yu_NovaPoshta::directory_import" title="Update Directory"
+                                  translate="title" sortOrder="40"/>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

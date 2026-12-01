@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:DataObject/etc/fieldset.xsd">
+    <scope id="global">
+        <fieldset id="sales_convert_quote_address">
+            <field name="novaposhta_service_type">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_city_ref">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_warehouse_ref">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_warehouse_name">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_street_ref">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_street_name">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_house">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_flat">
+                <aspect name="to_order_address"/>
+            </field>
+            <field name="novaposhta_carrier_cost">
+                <aspect name="to_order_address"/>
+            </field>
+        </fieldset>
+    </scope>
+</config>

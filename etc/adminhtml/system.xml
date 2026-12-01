@@ -1,71 +1,274 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
         <section id="carriers">
-            <group id="novaposhta" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
-                <label>Новая почта</label>
-                <field id="active" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
-                    <label>Включить</label>
+            <group id="novaposhta" translate="label" type="text" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Nova Poshta</label>
+                <field id="active" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
-                <field id="city_sender" translate="label" type="select" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="0">
-                    <label>Город отправителя</label>
-                    <source_model>Yu\NovaPoshta\Model\Source\City</source_model>
-                    <comment>Выберите свой город, откуда будет отправляться товар.</comment>
+                <field id="api_key" translate="label comment" type="obscure" sortOrder="20"
+                       showInDefault="1" showInWebsite="1">
+                    <label>API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>Create the key in your Nova Poshta business account (Settings → Security).</comment>
                 </field>
-                <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Заголовок</label>
-                    <comment>Например: Доставка "Новой почтой".</comment>
+                <field id="title" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
                 </field>
-                <field id="name_ww" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Название метода (Склад-Склад)</label>
-                    <comment>Например: Самовывоз из Новой Почты.</comment>
+                <field id="sort_order" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Sort Order</label>
+                    <validate>validate-number</validate>
                 </field>
-                <field id="name_wd" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Название метода (Склад-Двери)</label>
-                    <comment>Например: Доставка курьером до дверей.</comment>
+                <field id="allowed_methods" translate="label" type="multiselect" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Delivery Methods</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\Method</source_model>
                 </field>
-                <field id="api_key" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Api Key</label>
-                    <comment><![CDATA[Необходимо получить ключ API на сайте Новой Почты в личном кабинете. Как получить API ключ можно посмотреть здесь: <a href="https://www.youtube.com/watch?v=Gjc6vXUY1as" target="_blank">https://www.youtube.com/watch?v=Gjc6vXUY1as</a>.]]></comment>
+                <field id="name_ww" translate="label" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Method Name: Branch</label>
                 </field>
-                <field id="allowed_methods" translate="label" type="multiselect" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
-                    <label>Варианты доставки</label>
-                    <source_model>Yu\NovaPoshta\Model\Source\Method</source_model>
+                <field id="name_wp" translate="label" type="text" sortOrder="61"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Method Name: Parcel Locker</label>
+                </field>
+                <field id="name_wd" translate="label" type="text" sortOrder="62"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Method Name: Courier</label>
+                </field>
+                <field id="city_sender" translate="label comment" type="select" sortOrder="70"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Sender City</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\City</source_model>
+                    <comment>Nova Poshta tariffs are calculated from this city. The list fills after the directory import.</comment>
+                </field>
+                <field id="city_fast" translate="label comment" type="multiselect" sortOrder="75"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Quick-Pick Cities</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\FastCity</source_model>
                     <can_be_empty>1</can_be_empty>
-                    <comment>Удерживая нажатой клавишу Ctrl выберите варинты доставки.</comment>
+                    <comment>Shown as buttons above the city field at checkout.</comment>
                 </field>
-                <field id="price_fix_warehouse" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Фиксированная цена до склада</label>
-                    <comment>Здесь можно указать фиксированную стоимость доставки до склада. Если указать 0, то доставка будет бесплатной.</comment>
+                <field id="price_fix_warehouse" translate="label comment" type="text" sortOrder="100"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Branch: Fixed Price</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Leave empty to use the Nova Poshta tariff. 0 means free.</comment>
                 </field>
-                <field id="price_fix_door" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Фиксированная цена до дверей</label>
-                    <comment>Здесь можно указать фиксированную стоимость доставки до дверей Если указать 0, то доставка будет бесплатной.</comment>
+                <field id="amount_free_warehouse" translate="label comment" type="text" sortOrder="101"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Branch: Free from Order Amount</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Goods total after discounts. Leave empty to disable.</comment>
                 </field>
-                <field id="amount_free_warehouse" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Сумма заказа для бесплатной доставки до склада</label>
-                    <comment>Здесь можно указать общую сумму заказа в корзине для которой будет бесплатная доставка до склада.</comment>
+                <field id="price_fallback_warehouse" translate="label comment" type="text" sortOrder="102"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Branch: Price When the Tariff Is Unavailable</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Used when the Nova Poshta API does not answer. Leave empty to hide the method then.</comment>
                 </field>
-                <field id="amount_free_door" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Сумма заказа для бесплатной доставки до дверей</label>
-                    <comment>Здесь можно указать общую сумму заказа в корзине для которой будет бесплатная доставка до дверей</comment>
+                <field id="price_fix_postomat" translate="label comment" type="text" sortOrder="110"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Parcel Locker: Fixed Price</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Leave empty to use the Nova Poshta tariff. 0 means free.</comment>
                 </field>
-                <field id="lang" translate="label" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Язык</label>
-                    <source_model>Yu\NovaPoshta\Model\Source\Lang</source_model>
-                    <comment>Для каждой витрины магазина можно указать язык, русский или украинский.</comment>
+                <field id="amount_free_postomat" translate="label comment" type="text" sortOrder="111"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Parcel Locker: Free from Order Amount</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Goods total after discounts. Leave empty to disable.</comment>
                 </field>
-                <field id="city_fast" translate="label" type="multiselect" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="0" canRestore="0">
-                    <label>Быстрый выбор города</label>
-                    <source_model>Yu\NovaPoshta\Model\Source\City</source_model>
-                    <can_be_empty>1</can_be_empty>
-                    <comment>Города которые будут отображаться под выпадающим списком, и пользователь сможет выбрать их одним кликом.</comment>
+                <field id="price_fallback_postomat" translate="label comment" type="text" sortOrder="112"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Parcel Locker: Price When the Tariff Is Unavailable</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Used when the Nova Poshta API does not answer. Leave empty to hide the method then.</comment>
                 </field>
-                <field id="sort_order" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="0">
-                    <label>Сортировка</label>
+                <field id="price_fix_door" translate="label comment" type="text" sortOrder="120"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Courier: Fixed Price</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Leave empty to use the Nova Poshta tariff. 0 means free.</comment>
                 </field>
-                
+                <field id="amount_free_door" translate="label comment" type="text" sortOrder="121"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Courier: Free from Order Amount</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Goods total after discounts. Leave empty to disable.</comment>
+                </field>
+                <field id="price_fallback_door" translate="label comment" type="text" sortOrder="122"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Courier: Price When the Tariff Is Unavailable</label>
+                    <validate>validate-zero-or-greater</validate>
+                    <comment>Used when the Nova Poshta API does not answer. Leave empty to hide the method then.</comment>
+                </field>
+                <field id="default_weight" translate="label comment" type="text" sortOrder="200"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Default Parcel Weight, kg</label>
+                    <validate>validate-greater-than-zero</validate>
+                    <comment>Used when the products in the cart have no weight.</comment>
+                </field>
+                <field id="dimension_width_attribute" translate="label" type="select" sortOrder="210"
+                       showInDefault="1">
+                    <label>Width Attribute, cm</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\ProductAttribute</source_model>
+                </field>
+                <field id="dimension_height_attribute" translate="label" type="select" sortOrder="211"
+                       showInDefault="1">
+                    <label>Height Attribute, cm</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\ProductAttribute</source_model>
+                </field>
+                <field id="dimension_length_attribute" translate="label comment" type="select" sortOrder="212"
+                       showInDefault="1">
+                    <label>Length Attribute, cm</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\ProductAttribute</source_model>
+                    <comment>With all three set, points where the box does not fit are hidden.</comment>
+                </field>
+                <field id="show_delivery_date" translate="label" type="select" sortOrder="220"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Delivery Date</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="lang" translate="label" type="select" sortOrder="230"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Language of City and Point Names</label>
+                    <source_model>Yu\NovaPoshta\Model\Config\Source\Language</source_model>
+                </field>
+                <group id="waybill" translate="label comment" type="text" sortOrder="800" showInDefault="1" showInWebsite="1">
+                    <label>Sender and Waybills</label>
+                    <comment>Save the API key and the sender city first; the lists below come from your Nova Poshta account.</comment>
+                    <field id="sender_counterparty" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1">
+                        <label>Sender</label>
+                        <config_path>carriers/novaposhta/sender_counterparty</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\SenderCounterparty</source_model>
+                        <comment>After choosing, save the configuration to load its contact persons and addresses.</comment>
+                    </field>
+                    <field id="sender_contact" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1">
+                        <label>Contact Person</label>
+                        <config_path>carriers/novaposhta/sender_contact</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\SenderContact</source_model>
+                    </field>
+                    <field id="sender_phone" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1">
+                        <label>Sender Phone</label>
+                        <config_path>carriers/novaposhta/sender_phone</config_path>
+                        <comment>Leave empty to use the contact person's phone. Format: 380XXXXXXXXX.</comment>
+                    </field>
+                    <field id="sender_type" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>How You Send</label>
+                        <config_path>carriers/novaposhta/sender_type</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\SenderType</source_model>
+                    </field>
+                    <field id="sender_warehouse" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1">
+                        <label>Sender Branch</label>
+                        <config_path>carriers/novaposhta/sender_warehouse</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\SenderWarehouse</source_model>
+                        <comment>Branches of the sender city; change the city and save to refresh the list.</comment>
+                        <depends>
+                            <field id="sender_type">warehouse</field>
+                        </depends>
+                    </field>
+                    <field id="sender_address" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1">
+                        <label>Pickup Address</label>
+                        <config_path>carriers/novaposhta/sender_address</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\SenderAddress</source_model>
+                        <comment>Empty list: add the address in your Nova Poshta account first.</comment>
+                        <depends>
+                            <field id="sender_type">doors</field>
+                        </depends>
+                    </field>
+                    <field id="marking_type" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Label Size</label>
+                        <config_path>carriers/novaposhta/marking_type</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\MarkingType</source_model>
+                    </field>
+                    <field id="waybill_description" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Waybill Description</label>
+                        <config_path>carriers/novaposhta/waybill_description</config_path>
+                        <comment>%1 is replaced with the order number.</comment>
+                    </field>
+                    <field id="cutoff_hour" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Ship Next Day After</label>
+                        <config_path>carriers/novaposhta/cutoff_hour</config_path>
+                        <source_model>Yu\NovaPoshta\Model\Config\Source\Hour</source_model>
+                        <comment>Waybills created after this hour (Kyiv time) are dated tomorrow.</comment>
+                    </field>
+                    <field id="default_width" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Default Box Width, cm</label>
+                        <config_path>carriers/novaposhta/default_width</config_path>
+                        <validate>validate-greater-than-zero</validate>
+                    </field>
+                    <field id="default_height" translate="label" type="text" sortOrder="101" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Default Box Height, cm</label>
+                        <config_path>carriers/novaposhta/default_height</config_path>
+                        <validate>validate-greater-than-zero</validate>
+                    </field>
+                    <field id="default_length" translate="label comment" type="text" sortOrder="102" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Default Box Length, cm</label>
+                        <config_path>carriers/novaposhta/default_length</config_path>
+                        <validate>validate-greater-than-zero</validate>
+                        <comment>Used when the products have no size; parcel lockers require one.</comment>
+                    </field>
+                    <field id="create_shipment" translate="label" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Create Shipment with Tracking Number</label>
+                        <config_path>carriers/novaposhta/create_shipment</config_path>
+                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    </field>
+                    <field id="notify_customer" translate="label" type="select" sortOrder="120" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Email the Shipment to the Customer</label>
+                        <config_path>carriers/novaposhta/notify_customer</config_path>
+                        <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                        <depends>
+                            <field id="create_shipment">1</field>
+                        </depends>
+                    </field>
+                    <field id="tracking_stop_days" translate="label comment" type="text" sortOrder="130" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Stop Tracking After, Days</label>
+                        <config_path>carriers/novaposhta/tracking_stop_days</config_path>
+                        <validate>validate-digits validate-greater-than-zero</validate>
+                        <comment>Waybills are checked every 2 hours until delivered, returned, lost or deleted, but not longer than this.</comment>
+                    </field>
+                    <field id="tracking_not_found_days" translate="label" type="text" sortOrder="140" showInDefault="1" showInWebsite="1" canRestore="1">
+                        <label>Stop Tracking "Not Found" Numbers After, Days</label>
+                        <config_path>carriers/novaposhta/tracking_not_found_days</config_path>
+                        <validate>validate-digits validate-greater-than-zero</validate>
+                    </field>
+                </group>
+                <group id="directory" translate="label" type="text" sortOrder="900" showInDefault="1">
+                    <label>Directory of Cities and Points</label>
+                    <field id="status" translate="label" type="text" sortOrder="10" showInDefault="1">
+                        <label>Status</label>
+                        <frontend_model>Yu\NovaPoshta\Block\Adminhtml\System\Config\DirectoryStatus</frontend_model>
+                    </field>
+                </group>
+            </group>
+        </section>
+        <section id="payment">
+            <group id="novaposhta_cod" translate="label" type="text" sortOrder="100"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Cash on Delivery (Nova Poshta)</label>
+                <field id="active" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Offered only with Nova Poshta delivery. The delivery is removed from the order total: the customer pays it to Nova Poshta on pickup.</comment>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Sort Order</label>
+                    <validate>validate-number</validate>
+                </field>
             </group>
         </section>
     </system>

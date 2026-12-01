@@ -1,72 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Api;
 
+use Magento\Framework\Api\SearchCriteriaInterface;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Yu\NovaPoshta\Api\Data\CityInterface;
+use Yu\NovaPoshta\Api\Data\CitySearchResultsInterface;
 
+/**
+ * Read access to the city directory; there is no getById because IDs change on re-import.
+ *
+ * @api
+ */
 interface CityRepositoryInterface
 {
     /**
-     * Save city.
-     *
-     * @param \Yu\NovaPoshta\Api\Data\CityInterface $city
-     * @return \Yu\NovaPoshta\Api\Data\CityInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function save(CityInterface $city);
-
-    /**
-     * Retrieve city.
-     *
-     * @param int $cityId
-     * @return \Yu\NovaPoshta\Api\Data\CityInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getById($cityId);
-
-    /**
-     * Retrieve city.
+     * City by its Nova Poshta Ref.
      *
      * @param string $ref
+     * @param int|null $storeId store whose language names are returned in
      * @return \Yu\NovaPoshta\Api\Data\CityInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
+     * @throws NoSuchEntityException
      */
-    public function getByRef($ref);
+    public function getByRef(string $ref, ?int $storeId = null): CityInterface;
 
     /**
-     * Retrieve cities matching the specified criteria.
+     * Cities matching the search criteria.
      *
-     * @param \Magento\Framework\Api\SearchCriteriaInterface $searchCriteria
+     * @param SearchCriteriaInterface $searchCriteria
+     * @param int|null $storeId
      * @return \Yu\NovaPoshta\Api\Data\CitySearchResultsInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
      */
-    public function getList(\Magento\Framework\Api\SearchCriteriaInterface $searchCriteria);
-
-    /**
-     * Retrieve cities matching name.
-     *
-     * @param string $name | null
-     * @return string | null
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getJsonByCityName(string $name = null);
-
-    /**
-     * Delete city.
-     *
-     * @param \Yu\NovaPoshta\Api\Data\CityInterface $city
-     * @return bool true on success
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function delete(CityInterface $city);
-
-    /**
-     * Delete city by ID.
-     *
-     * @param int $cityId
-     * @return bool true on success
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function deleteById($cityId);
+    public function getList(SearchCriteriaInterface $searchCriteria, ?int $storeId = null): CitySearchResultsInterface;
 }

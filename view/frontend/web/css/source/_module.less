@@ -1,0 +1,60 @@
+.yu-np-suggest {
+    position: relative;
+}
+
+.yu-np-suggest-list {
+    position: absolute;
+    z-index: 100;
+    left: 0;
+    right: 0;
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    background: @color-white;
+    border: 1px solid @color-gray80;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+
+.yu-np-suggest-item {
+    margin: 0;
+    padding: 8px 10px;
+    cursor: pointer;
+
+    &._active,
+    &:hover {
+        background: @color-gray94;
+    }
+}
+
+.yu-np-suggest-note {
+    display: block;
+    font-size: 12px;
+    color: @color-gray40;
+}
+
+.yu-np-fast-cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.yu-np-delivery {
+    margin: 15px 0;
+}
+
+.yu-np-house {
+    display: flex;
+    gap: 15px;
+
+    .field {
+        flex: 1;
+    }
+}
+
+.yu-np-delivery-date,
+.yu-np-cod-hint {
+    margin-top: 10px;
+}

@@ -1,80 +1,40 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Api;
 
-use \Yu\NovaPoshta\Api\Data\WarehouseInterface;
+use Magento\Framework\Api\SearchCriteriaInterface;
+use Magento\Framework\Exception\NoSuchEntityException;
+use Yu\NovaPoshta\Api\Data\WarehouseInterface;
+use Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface;
 
+/**
+ * Read access to the point directory; there is no getById because IDs change on re-import.
+ *
+ * @api
+ */
 interface WarehouseRepositoryInterface
 {
     /**
-     * Save warehouse.
+     * Point by its Nova Poshta Ref.
      *
-     * @param \Yu\NovaPoshta\Api\Data\WarehouseInterface $warehouse
+     * @param string $ref
+     * @param int|null $storeId store whose language names are returned in
      * @return \Yu\NovaPoshta\Api\Data\WarehouseInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
+     * @throws NoSuchEntityException
      */
-    public function save(WarehouseInterface $warehouse);
+    public function getByRef(string $ref, ?int $storeId = null): WarehouseInterface;
 
     /**
-     * Retrieve warehouse.
+     * Points matching the search criteria.
      *
-     * @param int $warehouseId
-     * @return \Yu\NovaPoshta\Api\Data\WarehouseInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getById($warehouseId);
-    
-    /**
-     * Retrieve warehouse.
-     *
-     * @param string $cityRef
+     * @param SearchCriteriaInterface $searchCriteria
+     * @param int|null $storeId
      * @return \Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
      */
-    public function getListByCityRef($cityRef);
-    
-    /**
-     * Retrieve warehouse.
-     *
-     * @param string $cityRef
-     * @return string
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getJsonByCityRef($cityRef);
-    
-    /**
-     * Retrieve warehouse.
-     *
-     * @param string $cityName
-     * @return string
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getJsonByCityName($cityName);
-
-    /**
-     * Retrieve warehouses matching the specified criteria.
-     *
-     * @param \Magento\Framework\Api\SearchCriteriaInterface $searchCriteria
-     * @return \Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function getList(\Magento\Framework\Api\SearchCriteriaInterface $searchCriteria);
-
-    /**
-     * Delete warehouse.
-     *
-     * @param \Yu\NovaPoshta\Api\Data\WarehouseInterface $warehouse
-     * @return bool true on success
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function delete(WarehouseInterface $warehouse);
-
-    /**
-     * Delete warehouse by ID.
-     *
-     * @param int $warehouseId
-     * @return bool true on success
-     * @throws \Magento\Framework\Exception\NoSuchEntityException
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    public function deleteById($warehouseId);
+    public function getList(
+        SearchCriteriaInterface $searchCriteria,
+        ?int $storeId = null
+    ): WarehouseSearchResultsInterface;
 }

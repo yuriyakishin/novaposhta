@@ -1,177 +1,70 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Model;
 
+use Magento\Framework\Api\SearchCriteria\CollectionProcessorInterface;
 use Magento\Framework\Api\SearchCriteriaInterface;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Yu\NovaPoshta\Api\Data\WarehouseInterface;
+use Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface;
+use Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterfaceFactory;
+use Yu\NovaPoshta\Api\WarehouseRepositoryInterface;
+use Yu\NovaPoshta\Model\ResourceModel\Warehouse as WarehouseResource;
+use Yu\NovaPoshta\Model\ResourceModel\Warehouse\CollectionFactory;
 
-class WarehouseRepository implements \Yu\NovaPoshta\Api\WarehouseRepositoryInterface
+/**
+ * Read-only access to the point directory; names are localized to the requested store.
+ */
+class WarehouseRepository implements WarehouseRepositoryInterface
 {
-
-    /**
-     * @var \Yu\NovaPoshta\Model\WarehouseFactory
-     */
-    private $warehouseFactory;
-
-    /**
-     * @var \Yu\NovaPoshta\Model\ResourceModel\Warehouse 
-     */
-    private $warehouseResourceModel;
-
-    /**
-     * @var \Yu\NovaPoshta\Model\ResourceModel\Warehouse\CollectionFactory
-     */
-    private $warehouseCollectionFactory;
-
-    /**
-     * @var \Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterfaceFactory 
-     */
-    private $warehouseSearchResultFactory;
-
-    /**
-     * @var \Magento\Framework\Api\SearchCriteriaBuilder 
-     */
-    private $searchCriteriaBuilder;
-
-    /**
-     * @var \Magento\Framework\Api\SearchCriteria\CollectionProcessorInterface
-     */
-    private $collectionProcessor;
-
-    /**
-     * @var \Magento\Framework\App\Config\ScopeConfigInterface
-     */
-    private $scopeConfig;
-
-    /**
-     * @var sting 
-     */
-    private $lang;
-
-    /**
-     * @var \Yu\NovaPoshta\Model\ResourceModel\City
-     */
-    private $resourceModelCity;
-
-    /**
-     * @param \Magento\Framework\Api\SearchCriteriaBuilder $searchCriteriaBuilder
-     * @param \Magento\Framework\Api\SearchCriteria\CollectionProcessorInterface $collectionProcessor
-     * @param \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig
-     * @param \Yu\NovaPoshta\Model\WarehouseFactory $warehouseFactory
-     * @param \Yu\NovaPoshta\Model\ResourceModel\Warehouse $warehouseResourceModel
-     * @param \Yu\NovaPoshta\Model\ResourceModel\Warehouse\CollectionFactory $warehouseCollectionFactory
-     * @param \Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterfaceFactory $warehouseSearchResultFactory
-     * @param \Yu\NovaPoshta\Model\ResourceModel\City $resourceModelCity
-     */
     public function __construct(
-            \Magento\Framework\Api\SearchCriteriaBuilder $searchCriteriaBuilder,
-            \Magento\Framework\Api\SearchCriteria\CollectionProcessorInterface $collectionProcessor,
-            \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig,
-            \Yu\NovaPoshta\Model\WarehouseFactory $warehouseFactory,
-            \Yu\NovaPoshta\Model\ResourceModel\Warehouse $warehouseResourceModel,
-            \Yu\NovaPoshta\Model\ResourceModel\Warehouse\CollectionFactory $warehouseCollectionFactory,
-            \Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterfaceFactory $warehouseSearchResultFactory,
-            \Yu\NovaPoshta\Model\ResourceModel\City $resourceModelCity
-    )
-    {
-        $this->warehouseFactory = $warehouseFactory;
-        $this->warehouseResourceModel = $warehouseResourceModel;
-        $this->warehouseCollectionFactory = $warehouseCollectionFactory;
-        $this->warehouseSearchResultFactory = $warehouseSearchResultFactory;
-        $this->searchCriteriaBuilder = $searchCriteriaBuilder;
-        $this->collectionProcessor = $collectionProcessor;
-        $this->scopeConfig = $scopeConfig;
-        $this->resourceModelCity = $resourceModelCity;
-        $this->lang = $scopeConfig->getValue(
-                'carriers/novaposhta/lang',
-                \Magento\Store\Model\ScopeInterface::SCOPE_STORE
-        );
+        private readonly WarehouseFactory $warehouseFactory,
+        private readonly WarehouseResource $warehouseResource,
+        private readonly CollectionFactory $collectionFactory,
+        private readonly CollectionProcessorInterface $collectionProcessor,
+        private readonly WarehouseSearchResultsInterfaceFactory $searchResultsFactory,
+        private readonly Config $config,
+    ) {
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getById($warehouseId)
+    public function getByRef(string $ref, ?int $storeId = null): WarehouseInterface
     {
         $warehouse = $this->warehouseFactory->create();
-        $this->warehouseResourceModel->load($warehouse, $warehouseId);
+        $this->warehouseResource->load($warehouse, $ref, 'ref');
+        if ($warehouse->getId() === null) {
+            throw NoSuchEntityException::singleField('ref', $ref);
+        }
+        $warehouse->setData(Warehouse::NAME_LANGUAGE, $this->config->getNameLanguage($storeId));
+
         return $warehouse;
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
-    public function getList(SearchCriteriaInterface $searchCriteria)
-    {
-        $collection = $this->warehouseCollectionFactory->create();
-
+    public function getList(
+        SearchCriteriaInterface $searchCriteria,
+        ?int $storeId = null
+    ): WarehouseSearchResultsInterface {
+        $collection = $this->collectionFactory->create();
         $this->collectionProcessor->process($searchCriteria, $collection);
-
-        $searchResult = $this->warehouseSearchResultFactory->create();
-        $searchResult->setSearchCriteria($searchCriteria);
-        $searchResult->setItems($collection->getItems());
-        $searchResult->setTotalCount($collection->getSize());
-        return $searchResult;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getListByCityRef($cityRef)
-    {
-        $searchCriteria = $this->searchCriteriaBuilder->addFilter('city_ref', $cityRef)->create();
-        return $this->getList($searchCriteria);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getJsonByCityRef($cityRef)
-    {
-        $result = $this->getListByCityRef($cityRef);
-        $data = array();
-        foreach ($result->getItems() as $item)
-        {
-            $data[] = [
-                'value' => $item->getData('warehouse_id'),
-                'label' => $item->getData('name_' . $this->lang),
-            ];
+        $language = $this->config->getNameLanguage($storeId);
+        $items = [];
+        foreach ($collection->getItems() as $warehouse) {
+            $warehouse->setData(Warehouse::NAME_LANGUAGE, $language);
+            $items[] = $warehouse;
         }
-        return json_encode($data);
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getJsonByCityName($cityName)
-    {
-        $cityRef = $this->resourceModelCity->getRefByName($cityName);
-        return $this->getJsonByCityRef($cityRef);
-    }
+        $searchResults = $this->searchResultsFactory->create();
+        $searchResults->setSearchCriteria($searchCriteria);
+        $searchResults->setItems($items);
+        $searchResults->setTotalCount($collection->getSize());
 
-    /**
-     * {@inheritdoc}
-     */
-    public function save(WarehouseInterface $warehouse)
-    {
-        return $this->warehouseResourceModel->save($warehouse);
+        return $searchResults;
     }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(WarehouseInterface $warehouse)
-    {
-        return $this->warehouseResourceModel->delete($warehouse);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function deleteById($warehouseId)
-    {
-        $warehouse = $this->getById($warehouseId);
-        return $this->warehouseResourceModel->delete($warehouse);
-    }
-
 }

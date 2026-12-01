@@ -1,22 +1,226 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
-    <preference for="Yu\NovaPoshta\Api\Data\CityInterface" type="Yu\NovaPoshta\Model\City" />
-    <preference for="Yu\NovaPoshta\Api\Data\WarehouseInterface" type="Yu\NovaPoshta\Model\Warehouse" />
-    <preference for="Yu\NovaPoshta\Api\CityRepositoryInterface" type="Yu\NovaPoshta\Model\CityRepository" />
-    <preference for="Yu\NovaPoshta\Api\WarehouseRepositoryInterface" type="Yu\NovaPoshta\Model\WarehouseRepository" />
-    <preference for="Yu\NovaPoshta\Api\Data\CitySearchResultsInterface" type="Magento\Framework\Api\SearchResults" />
-    <preference for="Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface" type="Magento\Framework\Api\SearchResults" />
-    <type name="Magento\Checkout\Model\ShippingInformationManagement">
-        <plugin name="novaposhta_shipping_information" type="Yu\NovaPoshta\Plugin\ShippingInformationManagementPlugin" sortOrder="1" disabled="false"/>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Yu\NovaPoshta\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">yuNovaPoshta</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">Yu\NovaPoshta\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider"
+                 type="Yu\NovaPoshta\Model\Api\NovaPoshtaProvider">
+        <arguments>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+            <argument name="timeout" xsi:type="number">30</argument>
+            <argument name="connectTimeout" xsi:type="number">15</argument>
+            <!-- long enough to outlast the API rate limit during the directory import -->
+            <argument name="retryDelays" xsi:type="array">
+                <item name="0" xsi:type="number">2</item>
+                <item name="1" xsi:type="number">5</item>
+                <item name="2" xsi:type="number">10</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="Yu\NovaPoshta\Model\Api\FastNovaPoshtaProvider"
+                 type="Yu\NovaPoshta\Model\Api\NovaPoshtaProvider">
+        <arguments>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+            <argument name="timeout" xsi:type="number">5</argument>
+            <argument name="connectTimeout" xsi:type="number">3</argument>
+            <argument name="retryDelays" xsi:type="array"/>
+        </arguments>
+    </virtualType>
+
+    <preference for="Yu\NovaPoshta\Api\DirectoryImportInterface"
+                type="Yu\NovaPoshta\Model\Directory\DirectoryImport"/>
+    <preference for="Yu\NovaPoshta\Api\Data\ImportResultInterface"
+                type="Yu\NovaPoshta\Model\Data\ImportResult"/>
+
+    <type name="Yu\NovaPoshta\Model\Directory\DirectoryImport">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
     </type>
-    <type name="Magento\Quote\Api\ShipmentEstimationInterface">
-        <plugin name="novaposhta_check_plugin" type="Yu\NovaPoshta\Plugin\NovaPoshtaCheckPlugin" sortOrder="100" disabled="false"/>
-    </type>
-    <type name="Magento\Framework\Console\CommandList">
+
+    <type name="Magento\Framework\Console\CommandListInterface">
         <arguments>
             <argument name="commands" xsi:type="array">
-                <item name="commandexample_somecommand" xsi:type="object">Yu\NovaPoshta\Console\Command\ImportCommand</item>
+                <item name="yu_novaposhta_directory_import" xsi:type="object">Yu\NovaPoshta\Console\Command\ImportCommand</item>
+                <item name="yu_novaposhta_tracking_update" xsi:type="object">Yu\NovaPoshta\Console\Command\TrackingCommand</item>
             </argument>
+        </arguments>
+    </type>
+    <type name="Yu\NovaPoshta\Console\Command\ImportCommand">
+        <arguments>
+            <argument name="directoryImport" xsi:type="object">Yu\NovaPoshta\Api\DirectoryImportInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Yu\NovaPoshta\Cron\ImportDirectory">
+        <arguments>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\Data\ParcelInterface" type="Yu\NovaPoshta\Model\Data\Parcel"/>
+    <preference for="Yu\NovaPoshta\Api\ParcelResolverInterface" type="Yu\NovaPoshta\Model\Parcel\ParcelResolver"/>
+
+    <type name="Magento\Quote\Model\Quote\Config">
+        <plugin name="yu_novaposhta_dimension_attributes" type="Yu\NovaPoshta\Plugin\Quote\AddDimensionAttributes"/>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\CityRepositoryInterface" type="Yu\NovaPoshta\Model\CityRepository"/>
+    <preference for="Yu\NovaPoshta\Api\WarehouseRepositoryInterface" type="Yu\NovaPoshta\Model\WarehouseRepository"/>
+    <preference for="Yu\NovaPoshta\Api\Data\CityInterface" type="Yu\NovaPoshta\Model\City"/>
+    <preference for="Yu\NovaPoshta\Api\Data\WarehouseInterface" type="Yu\NovaPoshta\Model\Warehouse"/>
+    <preference for="Yu\NovaPoshta\Api\Data\CitySearchResultsInterface" type="Yu\NovaPoshta\Model\Data\CitySearchResults"/>
+    <preference for="Yu\NovaPoshta\Api\Data\WarehouseSearchResultsInterface" type="Yu\NovaPoshta\Model\Data\WarehouseSearchResults"/>
+
+    <preference for="Yu\NovaPoshta\Api\Data\RateInterface" type="Yu\NovaPoshta\Model\Data\Rate"/>
+    <preference for="Yu\NovaPoshta\Api\RateCalculatorInterface" type="Yu\NovaPoshta\Model\Rate\RateCalculator"/>
+
+    <type name="Yu\NovaPoshta\Model\Rate\TariffProvider">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\FastNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Yu\NovaPoshta\Model\Rate\DeliveryDateProvider">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\FastNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\Data\DeliveryInterface" type="Yu\NovaPoshta\Model\Data\Delivery"/>
+
+    <preference for="Yu\NovaPoshta\Api\CitySearchInterface" type="Yu\NovaPoshta\Model\Search\CitySearch"/>
+    <preference for="Yu\NovaPoshta\Api\WarehouseSearchInterface" type="Yu\NovaPoshta\Model\Search\WarehouseSearch"/>
+    <preference for="Yu\NovaPoshta\Api\CartWarehouseSearchInterface" type="Yu\NovaPoshta\Model\Search\CartWarehouseSearch"/>
+    <preference for="Yu\NovaPoshta\Api\GuestCartWarehouseSearchInterface"
+                type="Yu\NovaPoshta\Model\Search\GuestCartWarehouseSearch"/>
+    <preference for="Yu\NovaPoshta\Api\StreetSearchInterface" type="Yu\NovaPoshta\Model\Search\StreetSearch"/>
+    <preference for="Yu\NovaPoshta\Api\Data\StreetInterface" type="Yu\NovaPoshta\Model\Data\Street"/>
+
+    <type name="Yu\NovaPoshta\Model\Search\StreetSearch">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\FastNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\CartDeliveryManagementInterface"
+                type="Yu\NovaPoshta\Model\Delivery\CartDeliveryManagement"/>
+    <preference for="Yu\NovaPoshta\Api\GuestCartDeliveryManagementInterface"
+                type="Yu\NovaPoshta\Model\Delivery\GuestCartDeliveryManagement"/>
+
+    <type name="Magento\Checkout\Api\ShippingInformationManagementInterface">
+        <plugin name="yu_novaposhta_save_delivery" type="Yu\NovaPoshta\Plugin\Checkout\SaveDeliveryOnShippingInformation"/>
+    </type>
+
+    <type name="Magento\Quote\Model\Quote\Address\Rate">
+        <plugin name="yu_novaposhta_copy_rate_data" type="Yu\NovaPoshta\Plugin\Quote\CopyRateData"/>
+    </type>
+    <type name="Magento\Quote\Model\Cart\ShippingMethodConverter">
+        <plugin name="yu_novaposhta_shipping_method_extension"
+                type="Yu\NovaPoshta\Plugin\Quote\AddShippingMethodExtensionAttributes"/>
+    </type>
+
+    <virtualType name="Yu\NovaPoshta\Model\Payment\CashOnDeliveryFacade" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="const">Yu\NovaPoshta\Model\Payment\CashOnDelivery::CODE</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">Yu\NovaPoshta\Model\Payment\CashOnDeliveryValueHandlerPool</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Yu\NovaPoshta\Model\Payment\CashOnDeliveryConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">Yu\NovaPoshta\Model\Payment\CashOnDelivery::CODE</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Yu\NovaPoshta\Model\Payment\CashOnDeliveryConfigValueHandler"
+                 type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">Yu\NovaPoshta\Model\Payment\CashOnDeliveryConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Yu\NovaPoshta\Model\Payment\CashOnDeliveryValueHandlerPool"
+                 type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">Yu\NovaPoshta\Model\Payment\CashOnDeliveryConfigValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <preference for="Yu\NovaPoshta\Api\CartPaymentMethodInterface" type="Yu\NovaPoshta\Model\Payment\CartPaymentMethod"/>
+    <preference for="Yu\NovaPoshta\Api\GuestCartPaymentMethodInterface"
+                type="Yu\NovaPoshta\Model\Payment\GuestCartPaymentMethod"/>
+
+    <type name="Magento\Quote\Model\Quote\Address">
+        <plugin name="yu_novaposhta_keep_delivery_on_import"
+                type="Yu\NovaPoshta\Plugin\Quote\KeepDeliveryOnCustomerAddressImport"/>
+        <plugin name="yu_novaposhta_keep_cod_shipping_free" type="Yu\NovaPoshta\Plugin\Quote\KeepCodShippingFree"/>
+    </type>
+    <type name="Magento\Quote\Model\Quote\Address\ToOrderAddress">
+        <plugin name="yu_novaposhta_copy_delivery_to_order"
+                type="Yu\NovaPoshta\Plugin\Quote\CopyDeliveryToOrderAddress"/>
+    </type>
+    <preference for="Yu\NovaPoshta\Api\OrderDeliveryReaderInterface"
+                type="Yu\NovaPoshta\Model\Delivery\OrderDeliveryReader"/>
+    <type name="Magento\Sales\Api\OrderRepositoryInterface">
+        <plugin name="yu_novaposhta_add_delivery_to_order" type="Yu\NovaPoshta\Plugin\Sales\AddDeliveryToOrder"/>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\Data\InternetDocumentInterface" type="Yu\NovaPoshta\Model\InternetDocument"/>
+    <preference for="Yu\NovaPoshta\Api\Data\InternetDocumentSearchResultsInterface"
+                type="Yu\NovaPoshta\Model\Data\InternetDocumentSearchResults"/>
+    <preference for="Yu\NovaPoshta\Api\InternetDocumentRepositoryInterface"
+                type="Yu\NovaPoshta\Model\InternetDocumentRepository"/>
+
+    <type name="Yu\NovaPoshta\Model\Sender\SenderDirectory">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\Data\InternetDocumentRequestInterface"
+                type="Yu\NovaPoshta\Model\Data\InternetDocumentRequest"/>
+    <preference for="Yu\NovaPoshta\Api\InternetDocumentManagementInterface"
+                type="Yu\NovaPoshta\Model\InternetDocument\Management"/>
+
+    <type name="Yu\NovaPoshta\Model\InternetDocument\Management">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\InternetDocumentPrintInterface"
+                type="Yu\NovaPoshta\Model\InternetDocument\PrintService"/>
+    <type name="Yu\NovaPoshta\Model\InternetDocument\PrintService">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider</argument>
+        </arguments>
+    </type>
+
+    <preference for="Yu\NovaPoshta\Api\TrackingUpdaterInterface" type="Yu\NovaPoshta\Model\Tracking\TrackingUpdater"/>
+    <type name="Yu\NovaPoshta\Model\Tracking\TrackingUpdater">
+        <arguments>
+            <argument name="novaPoshtaProvider" xsi:type="object">Yu\NovaPoshta\Model\Api\PatientNovaPoshtaProvider</argument>
+            <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <type name="Yu\NovaPoshta\Console\Command\TrackingCommand">
+        <arguments>
+            <argument name="trackingUpdater" xsi:type="object">Yu\NovaPoshta\Api\TrackingUpdaterInterface\Proxy</argument>
         </arguments>
     </type>
 </config>

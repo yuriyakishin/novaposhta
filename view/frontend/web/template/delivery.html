@@ -1,0 +1,92 @@
+<div class="yu-np-delivery" data-bind="visible: isVisible">
+    <!-- ko ifnot: isDoor() -->
+    <div class="field required">
+        <label class="label" data-bind="attr: {for: pointInputId}">
+            <span data-bind="i18n: 'Nova Poshta point'"></span>
+        </label>
+        <div class="control yu-np-suggest">
+            <input class="input-text" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+                   data-bind="
+                       textInput: pointQuery,
+                       attr: {
+                           id: pointInputId,
+                           placeholder: $t('Point number or address'),
+                           'aria-expanded': String(pointSuggest.hasItems()),
+                           'aria-controls': pointSuggest.id,
+                           'aria-activedescendant': pointSuggest.activeId()
+                       },
+                       event: {focus: onPointFocus, click: onPointFocus, keydown: pointSuggest.onKeyDown, blur: pointSuggest.close}"/>
+            <ul class="yu-np-suggest-list" role="listbox"
+                data-bind="attr: {id: pointSuggest.id}, visible: pointSuggest.hasItems(), foreach: pointSuggest.items">
+                <li class="yu-np-suggest-item" role="option"
+                    data-bind="
+                        attr: {
+                            id: $parent.pointSuggest.optionId($index()),
+                            'aria-selected': String($parent.pointSuggest.activeIndex() === $index())
+                        },
+                        css: {_active: $parent.pointSuggest.activeIndex() === $index()},
+                        event: {mousedown: $parent.pointSuggest.choose}">
+                    <span data-bind="text: name"></span>
+                    <!-- ko if: $data['for_residents_only'] -->
+                    <span class="yu-np-suggest-note" data-bind="i18n: 'For residents of the building only'"></span>
+                    <!-- /ko -->
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- /ko -->
+
+    <!-- ko if: isDoor() -->
+    <div class="field required">
+        <label class="label" data-bind="attr: {for: streetInputId}">
+            <span data-bind="i18n: 'Street'"></span>
+        </label>
+        <div class="control yu-np-suggest">
+            <input class="input-text" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+                   data-bind="
+                       textInput: streetQuery,
+                       attr: {
+                           id: streetInputId,
+                           'aria-expanded': String(streetSuggest.hasItems()),
+                           'aria-controls': streetSuggest.id,
+                           'aria-activedescendant': streetSuggest.activeId()
+                       },
+                       event: {keydown: streetSuggest.onKeyDown, blur: streetSuggest.close}"/>
+            <ul class="yu-np-suggest-list" role="listbox"
+                data-bind="attr: {id: streetSuggest.id}, visible: streetSuggest.hasItems(), foreach: streetSuggest.items">
+                <li class="yu-np-suggest-item" role="option"
+                    data-bind="
+                        text: name,
+                        attr: {
+                            id: $parent.streetSuggest.optionId($index()),
+                            'aria-selected': String($parent.streetSuggest.activeIndex() === $index())
+                        },
+                        css: {_active: $parent.streetSuggest.activeIndex() === $index()},
+                        event: {mousedown: $parent.streetSuggest.choose}"></li>
+            </ul>
+        </div>
+    </div>
+    <div class="yu-np-house">
+        <div class="field required">
+            <label class="label" data-bind="attr: {for: houseInputId}">
+                <span data-bind="i18n: 'House'"></span>
+            </label>
+            <div class="control">
+                <input class="input-text" type="text" maxlength="20"
+                       data-bind="textInput: delivery.house, attr: {id: houseInputId}"/>
+            </div>
+        </div>
+        <div class="field">
+            <label class="label" data-bind="attr: {for: flatInputId}">
+                <span data-bind="i18n: 'Apartment'"></span>
+            </label>
+            <div class="control">
+                <input class="input-text" type="text" maxlength="20"
+                       data-bind="textInput: delivery.flat, attr: {id: flatInputId}"/>
+            </div>
+        </div>
+    </div>
+    <!-- /ko -->
+
+    <p class="yu-np-delivery-date" data-bind="visible: deliveryDate(), text: deliveryDate()"></p>
+</div>

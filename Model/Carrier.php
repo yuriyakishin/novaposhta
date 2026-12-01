@@ -1,347 +1,165 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Model;
 
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Quote\Model\Quote\Address\RateRequest;
+use Magento\Quote\Model\Quote\Address\RateResult\ErrorFactory;
+use Magento\Quote\Model\Quote\Address\RateResult\MethodFactory;
 use Magento\Shipping\Model\Carrier\AbstractCarrier;
 use Magento\Shipping\Model\Carrier\CarrierInterface;
+use Magento\Shipping\Model\Rate\Result;
+use Magento\Shipping\Model\Rate\ResultFactory;
+use Magento\Store\Model\ScopeInterface;
+use Psr\Log\LoggerInterface;
+use Yu\NovaPoshta\Api\ParcelResolverInterface;
+use Yu\NovaPoshta\Api\RateCalculatorInterface;
+use Yu\NovaPoshta\Model\Carrier\DeliveryMethod;
+use Yu\NovaPoshta\Model\Carrier\DestinationResolver;
+use Yu\NovaPoshta\Model\Carrier\ServiceTypeResolver;
+use Yu\NovaPoshta\Model\Delivery\AddressFields;
+use Yu\NovaPoshta\Model\Payment\CashOnDelivery;
+use Yu\NovaPoshta\Model\ResourceModel\WarehouseSelect;
 
 /**
- * NovaPoshta shipping model
+ * Nova Poshta delivery to a branch, a parcel locker or the door; works from the rate request alone.
  */
 class Carrier extends AbstractCarrier implements CarrierInterface
 {
-
-    const METHOD_WAREHOUSE = 'novaposhta_to_warehouse';
-    const METHOD_DOOR = 'novaposhta_to_door';
+    public const CODE = 'novaposhta';
+    public const COUNTRY = 'UA';
 
     /**
      * @var string
      */
-    protected $_code = 'novaposhta';
+    protected $_code = self::CODE;
 
     /**
      * @var bool
      */
-    protected $_isFixed = false;
+    protected $_isFixed = true;
 
-    /**
-     * @var \Magento\Shipping\Model\Rate\ResultFactory
-     */
-    private $rateResultFactory;
-
-    /**
-     * @var \Magento\Quote\Model\Quote\Address\RateResult\MethodFactory
-     */
-    private $rateMethodFactory;
-
-    /**
-     * @var \Magento\Shipping\Model\Tracking\Result\StatusFactory
-     */
-    protected $trackResultFactory;
-
-    /**
-     * @var \Yu\NovaPoshta\Service\Curl
-     */
-    private $curl;
-
-    /**
-     * @var \Magento\Checkout\Model\Session
-     */
-    private $checkoutSession;
-
-    /**
-     * @var \Yu\NovaPoshta\Model\ResourceModel\City
-     */
-    private $cityResourceModel;
-
-    /**
-     * @param \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig
-     * @param \Magento\Quote\Model\Quote\Address\RateResult\ErrorFactory $rateErrorFactory
-     * @param \Psr\Log\LoggerInterface $logger
-     * @param \Magento\Shipping\Model\Rate\ResultFactory $rateResultFactory
-     * @param \Magento\Quote\Model\Quote\Address\RateResult\MethodFactory $rateMethodFactory
-     * @param \Magento\Shipping\Model\Tracking\Result\StatusFactory $trackResultFactory
-     * @param array $data
-     */
     public function __construct(
-            \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig,
-            \Magento\Quote\Model\Quote\Address\RateResult\ErrorFactory $rateErrorFactory,
-            \Psr\Log\LoggerInterface $logger,
-            \Magento\Shipping\Model\Rate\ResultFactory $rateResultFactory,
-            \Magento\Quote\Model\Quote\Address\RateResult\MethodFactory $rateMethodFactory,
-            \Magento\Shipping\Model\Tracking\Result\StatusFactory $trackResultFactory,
-            \Magento\Checkout\Model\Session $checkoutSession,
-            \Yu\NovaPoshta\Service\Curl $curl,
-            \Yu\NovaPoshta\Model\ResourceModel\City $cityResourceModel,
-            array $data = []
-    )
-    {
+        ScopeConfigInterface $scopeConfig,
+        ErrorFactory $rateErrorFactory,
+        LoggerInterface $logger,
+        private readonly ResultFactory $rateResultFactory,
+        private readonly MethodFactory $rateMethodFactory,
+        private readonly DestinationResolver $destinationResolver,
+        private readonly ParcelResolverInterface $parcelResolver,
+        private readonly RateCalculatorInterface $rateCalculator,
+        private readonly WarehouseSelect $warehouseSelect,
+        private readonly ServiceTypeResolver $serviceTypeResolver,
+        array $data = []
+    ) {
         parent::__construct($scopeConfig, $rateErrorFactory, $logger, $data);
-
-        $this->rateResultFactory = $rateResultFactory;
-        $this->rateMethodFactory = $rateMethodFactory;
-        $this->trackResultFactory = $trackResultFactory;
-        $this->checkoutSession = $checkoutSession;
-        $this->cityResourceModel = $cityResourceModel;
-        $this->curl = $curl;
     }
 
     /**
-     * NovaPoshta Rates Collector
+     * Rates for every enabled method that has a fitting point and a price.
      *
      * @param RateRequest $request
-     * @return \Magento\Shipping\Model\Rate\Result|bool
+     * @return Result|bool false hides the carrier
      */
-    public function collectRates(RateRequest $request)
+    public function collectRates(RateRequest $request): Result|bool
     {
         if (!$this->getConfigFlag('active')) {
             return false;
         }
-
-        $cityRef = '';
-
-        $cityName = '';
-        //print_r($request->getData());die;
-        if ($request->getOrigCity()) {
-            $cityName = $request->getOrigCity();
-        } elseif ($request->getDestCity()) {
-            $cityName = $request->getDestCity();
+        $country = (string)$request->getDestCountryId();
+        if ($country !== '' && $country !== self::COUNTRY) {
+            return false;
+        }
+        $cityRef = $this->destinationResolver->resolve($request);
+        if ($cityRef === null) {
+            return false;
         }
 
-        $cityRef = $this->cityResourceModel->getRefByName($cityName);
-
-        /* crutch */
-        if (empty($cityRef)) {
-            if ($this->checkoutSession->getQuote()->getShippingAddress()->getCityNovaposhtaRef()) {
-                $cityRef = $this->checkoutSession->getQuote()->getShippingAddress()->getCityNovaposhtaRef();
-            }
-        }
-
-
-        $citySender = $this->_scopeConfig->getValue(
-                'carriers/novaposhta/city_sender',
-                \Magento\Store\Model\ScopeInterface::SCOPE_STORE
-        );
-
-        $carrierTitle = $this->_scopeConfig->getValue(
-                'carriers/novaposhta/title',
-                \Magento\Store\Model\ScopeInterface::SCOPE_STORE
-        );
-
-        $nameWW = $this->_scopeConfig->getValue(
-                'carriers/novaposhta/name_ww',
-                \Magento\Store\Model\ScopeInterface::SCOPE_STORE
-        );
-
-        $nameWD = $this->_scopeConfig->getValue(
-                'carriers/novaposhta/name_wd',
-                \Magento\Store\Model\ScopeInterface::SCOPE_STORE
-        );
-
-        $allowed = $this->getAllowedMethods();
-
-        /** @var \Magento\Shipping\Model\Rate\Result $result */
+        $parcel = $this->parcelResolver->fromRateRequest($request);
+        $storeId = $request->getStoreId() === null ? null : (int)$request->getStoreId();
         $result = $this->rateResultFactory->create();
-
-
-        /** WarehouseWarehouse  */
-        if (in_array(self::METHOD_WAREHOUSE, $allowed)) {
-
-            $customPrice = $this->getCustomPrice('warehouse');
-
-            $params = [
-                'modelName'        => 'InternetDocument',
-                'calledMethod'     => 'getDocumentPrice',
-                'apiKey'           => '',
-                'methodProperties' => [
-                    'CitySender'    => $citySender,
-                    'CityRecipient' => $cityRef,
-                    'Weight'        => $request->getPackageWeight(),
-                    'ServiceType'   => 'WarehouseWarehouse',
-                    'Cost'          => $this->checkoutSession->getQuote()->getBaseSubtotal(),
-                    'CargoType'     => 'Cargo',
-                    'SeatsAmount'   => 1,
-            ]];
-
-            $price = 0;
-            if ($customPrice !== null) {
-                $price = $customPrice;
-            } else {
-                $price = $this->getNovaPoshtaPrice($params);
+        foreach ($this->enabledMethods() as $method) {
+            if ($method !== DeliveryMethod::Door
+                && !$this->warehouseSelect->hasSelectable($cityRef, $method->categories(), $parcel)
+            ) {
+                continue;
             }
-
-            /** @var \Magento\Quote\Model\Quote\Address\RateResult\Method $methodWarehouse */
-            $methodWarehouse = $this->rateMethodFactory->create();
-            $methodWarehouse->setCarrier($this->_code);
-            $methodWarehouse->setCarrierTitle($carrierTitle);
-            $methodWarehouse->setMethod('novaposhta_to_warehouse');
-            $methodWarehouse->setMethodTitle($nameWW);
-            $methodWarehouse->setPrice($price);
-
-            $result->append($methodWarehouse);
-        }
-
-
-        /** WarehouseDoors  */
-        if (in_array(self::METHOD_DOOR, $allowed)) {
-
-            $customPrice = $this->getCustomPrice('door');
-
-            $params = [
-                'modelName'        => 'InternetDocument',
-                'calledMethod'     => 'getDocumentPrice',
-                'apiKey'           => '',
-                'methodProperties' => [
-                    'CitySender'    => $citySender,
-                    'CityRecipient' => $cityRef,
-                    'Weight'        => $request->getPackageWeight(),
-                    'ServiceType'   => 'WarehouseDoors',
-                    'Cost'          => $this->checkoutSession->getQuote()->getBaseSubtotal(),
-                    'CargoType'     => 'Cargo',
-                    'SeatsAmount'   => 1,
-            ]];
-
-            $price = 0;
-            if ($customPrice !== null) {
-                $price = $customPrice;
-            } else {
-                $price = $this->getNovaPoshtaPrice($params);
+            $rate = $this->rateCalculator->calculate(
+                $this->serviceTypeResolver->resolve($method, $storeId)->value,
+                $cityRef,
+                $parcel,
+                $storeId
+            );
+            if ($rate === null) {
+                continue;
             }
+            // a cart rule may grant free shipping for the whole cart
+            $price = $request->getFreeShipping() ? 0.0 : $rate->getPrice();
 
-            /** @var \Magento\Quote\Model\Quote\Address\RateResult\Method $methodDoor */
-            $methodDoor = $this->rateMethodFactory->create();
-            $methodDoor->setCarrier($this->_code);
-            $methodDoor->setCarrierTitle($carrierTitle);
-            $methodDoor->setMethod('novaposhta_to_door');
-            $methodDoor->setMethodTitle($nameWD);
-            $methodDoor->setPrice($price);
-
-            $result->append($methodDoor);
+            $rateMethod = $this->rateMethodFactory->create();
+            $rateMethod->setCarrier(self::CODE);
+            $rateMethod->setCarrierTitle((string)$this->getConfigData('title'));
+            $rateMethod->setMethod($method->value);
+            $rateMethod->setMethodTitle($this->getMethodTitle($method, $price, $storeId));
+            $rateMethod->setPrice($price);
+            $rateMethod->setCost($rate->getCarrierCost() ?? $price);
+            $rateMethod->setData(AddressFields::RATE_CARRIER_COST, $rate->getCarrierCost());
+            $rateMethod->setData(AddressFields::RATE_DELIVERY_DATE, $rate->getDeliveryDate());
+            $result->append($rateMethod);
         }
 
         return $result;
     }
 
     /**
-     * Get configuration data of carrier
+     * Enabled methods with their customer-facing names.
      *
-     * @param string $type
-     * @param string $code
-     * @return array|false
+     * @return array<string, string> method code => name
      */
-    public function getCode($type, $code = '')
+    public function getAllowedMethods(): array
     {
-        $codes = [
-            'method' => [
-                self::METHOD_WAREHOUSE => __('До склада'),
-                self::METHOD_DOOR      => __('До дверей'),
-            ],
-        ];
-
-        if (!isset($codes[$type])) {
-            return false;
-        } elseif ('' === $code) {
-            return $codes[$type];
+        $methods = [];
+        foreach ($this->enabledMethods() as $method) {
+            $methods[$method->value] = (string)$this->getConfigData($method->nameField());
         }
 
-        if (!isset($codes[$type][$code])) {
-            return false;
-        } else {
-            return $codes[$type][$code];
-        }
-
-        return false;
+        return $methods;
     }
 
     /**
-     * @return array
-     */
-    public function getAllowedMethods()
-    {
-        $allowed = explode(',', $this->getConfigData('allowed_methods'));
-        $arr = [];
-        /**
-          foreach ($allowed as $_code)
-          {
-          $arr[$_code] = $this->getCode('method', $_code);
-          } */
-        return $allowed;
-    }
-
-    /**
-     * Get custom price from system config.
-     * $type = 'warehouse' or 'door'
+     * Methods enabled in the settings.
      *
-     * @param string $type
-     * @return float|null
+     * @return list<DeliveryMethod> in a fixed order, whatever the order in the setting
      */
-    public function getCustomPrice($type)
+    private function enabledMethods(): array
     {
-        $price = -1;
+        $allowed = array_map('trim', explode(',', (string)$this->getConfigData('allowed_methods')));
 
-        /** fix price */
-        if (!empty($this->getConfigData('price_fix_'.$type))) {
-            $price = $this->getConfigData('price_fix_'.$type);
-        }
-
-        /** free amount */
-        if (!empty($this->getConfigData('amount_free_'.$type))) {
-
-            $amountFree = (float) $this->getConfigData('amount_free_'.$type);
-            if ($amountFree <= $this->checkoutSession->getQuote()->getGrandTotal()) {
-                $price = 0;
-            }
-        }
-
-        if ($price !== -1) {
-            return $price;
-        }
-
-        return null;
+        return array_values(array_filter(
+            DeliveryMethod::cases(),
+            static fn (DeliveryMethod $method): bool => in_array($method->value, $allowed, true)
+        ));
     }
 
     /**
-     * @param array $params
-     * @return float|null
-     */
-    public function getNovaPoshtaPrice($params)
-    {
-        if (empty($params['methodProperties']['Weight'])) {
-            $params['methodProperties']['Weight'] = 1;
-        }
-
-        $data = $this->curl->getDataImport($params);
-
-        $cost = '';
-        if (isset($data[0]['Cost'])) {
-            $cost = $data[0]['Cost'];
-        }
-
-        return $cost;
-    }
-
-    /**
-     * Check if tracking info is available
-     * @return boolean
-     */
-    public function isTrackingAvailable()
-    {
-        return true;
-    }
-
-    /**
-     * Get tracking information
+     * Cash on delivery always makes the customer pay Nova Poshta, so a free method is free only when paid online.
      *
-     * @param string $trackNumber
-     * @return \Magento\Shipping\Model\Tracking\Result\Status
-     * @api
+     * @param DeliveryMethod $method
+     * @param float $price
+     * @param int|null $storeId
+     * @return string
      */
-    public function getTrackingInfo($trackNumber)
+    private function getMethodTitle(DeliveryMethod $method, float $price, ?int $storeId): string
     {
-        $title = $this->getConfigData('title');
-        $url = 'https://novaposhta.ua/tracking/index/cargo_number/' . $trackNumber . '/no_redirect/1';
-        return $this->trackResultFactory->create()->setCarrierTitle($title)->setTracking($trackNumber)->setUrl($url);
-    }
+        $title = (string)$this->getConfigData($method->nameField());
+        if ($price <= 0.0
+            && $this->_scopeConfig->isSetFlag(CashOnDelivery::XML_PATH_ACTIVE, ScopeInterface::SCOPE_STORE, $storeId)
+        ) {
+            $title .= ' ' . __('(free with online payment)');
+        }
 
+        return $title;
+    }
 }

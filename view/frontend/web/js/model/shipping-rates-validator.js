@@ -18,11 +18,8 @@ define([
 
             this.validationErrors = [];
             $.each(validationRules.getRules(), function (field, rule) {
-                var message;
-
                 if (rule.required && utils.isEmpty(address[field])) {
-                    message = $t('Field ') + field + $t(' is required.');
-                    self.validationErrors.push(message);
+                    self.validationErrors.push($t('Field %1 is required.').replace('%1', field));
                 }
             });
 

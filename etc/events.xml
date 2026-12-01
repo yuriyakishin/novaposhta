@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="payment_method_is_active">
+        <observer name="yu_novaposhta_cod_availability" instance="Yu\NovaPoshta\Observer\CashOnDeliveryAvailability"/>
+    </event>
+    <event name="sales_model_service_quote_submit_before">
+        <observer name="yu_novaposhta_validate_delivery" instance="Yu\NovaPoshta\Observer\ValidateDeliveryBeforeOrder"/>
+    </event>
+</config>

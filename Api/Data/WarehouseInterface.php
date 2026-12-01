@@ -1,111 +1,160 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Api\Data;
 
+/**
+ * Branch, parcel locker or pickup point from the local Nova Poshta directory.
+ *
+ * @api
+ */
 interface WarehouseInterface
 {
     /**
-     * Get ID
+     * Get ID.
      *
-     * @return int|null
+     * @return int|null changes on re-import, use the Ref to refer to a point
      */
-    public function getId();
-    
+    public function getId(): ?int;
+
     /**
-     * Get identifier
+     * Get Ref.
+     *
+     * @return string Nova Poshta Ref
+     */
+    public function getRef(): string;
+
+    /**
+     * Get city Ref.
      *
      * @return string
      */
-    public function getIdentifier();
-    
+    public function getCityRef(): string;
+
     /**
-     * Get Warehouse Identifier
-     *
-     * @return string
-     */
-    public function getRef();
-    
-    /**
-     * Get City Identifier
-     *
-     * @return string|null
-     */
-    public function getCityRef();
-    
-    /**
-     * Get Warehouse Name UA
-     *
-     * @return string|null
-     */
-    public function getNameUa();
-    
-    /**
-     * Get Warehouse Name RU
-     *
-     * @return string|null
-     */
-    public function getNameRu();
-    
-    /**
-     * Get Warehouse number
+     * Get number.
      *
      * @return int|null
      */
-    public function getNumber();
-    
+    public function getNumber(): ?int;
+
     /**
-     * Set ID
+     * Get category.
      *
-     * @param int $id
-     * @return WarehouseInterface
+     * @return string Branch, Postomat, DropOff or Fulfillment
      */
-    public function setId($id);
-    
+    public function getCategory(): string;
+
     /**
-     * Set identifier
+     * Get post machine type.
      *
-     * @param string $identifier
-     * @return WarehouseInterface
+     * @return string|null
      */
-    public function setIdentifier($identifier);
-    
+    public function getPostMachineType(): ?string;
+
     /**
-     * Set Warehouse Identifier
+     * Get name.
      *
-     * @param string $ref
-     * @return WarehouseInterface
+     * @return string name in the store language
      */
-    public function setRef($ref);
-    
+    public function getName(): string;
+
     /**
-     * Set City Identifier
+     * Get address.
      *
-     * @param string $cityRef
-     * @return WarehouseInterface
+     * @return string|null short address in the store language
      */
-    public function setCityRef($cityRef);
-    
+    public function getAddress(): ?string;
+
     /**
-     * Set Warehouse Name UA
+     * Get postcode.
      *
-     * @param string $nameUa
-     * @return WarehouseInterface
+     * @return string|null five digits
      */
-    public function setNameUa($nameUa);
-    
+    public function getPostcode(): ?string;
+
     /**
-     * Set Warehouse Name RU
+     * Get max weight.
      *
-     * @param string $nameRu
-     * @return WarehouseInterface
+     * @return float|null kg, null = no limit
      */
-    public function setNameRu($nameRu);
-    
+    public function getMaxWeight(): ?float;
+
     /**
-     * Set Warehouse number
-     * 
-     * @param int $number
-     * @return WarehouseInterface
+     * Get max width.
+     *
+     * @return int|null cm
      */
-    public function setNumber($number);
+    public function getMaxWidth(): ?int;
+
+    /**
+     * Get max height.
+     *
+     * @return int|null cm
+     */
+    public function getMaxHeight(): ?int;
+
+    /**
+     * Get max length.
+     *
+     * @return int|null cm
+     */
+    public function getMaxLength(): ?int;
+
+    /**
+     * Get max declared cost.
+     *
+     * @return float|null UAH, null = no limit
+     */
+    public function getMaxDeclaredCost(): ?float;
+
+    /**
+     * Whether the recipient can pay by card at the point.
+     *
+     * @return bool card payment at the point
+     */
+    public function hasPaymentAccess(): bool;
+
+    /**
+     * Get schedule.
+     *
+     * @return string|null JSON, day => hours
+     */
+    public function getSchedule(): ?string;
+
+    /**
+     * Get latitude.
+     *
+     * @return float|null
+     */
+    public function getLatitude(): ?float;
+
+    /**
+     * Get longitude.
+     *
+     * @return float|null
+     */
+    public function getLongitude(): ?float;
+
+    /**
+     * Whether customers can choose the point (working and not denied).
+     *
+     * @return bool a waybill can be created to this point
+     */
+    public function isSelectable(): bool;
+
+    /**
+     * Whether the parcel locker serves only residents of its building.
+     *
+     * @return bool parcel locker inside a residential building
+     */
+    public function isForResidentsOnly(): bool;
+
+    /**
+     * Get updated at.
+     *
+     * @return string|null UTC, Y-m-d H:i:s
+     */
+    public function getUpdatedAt(): ?string;
 }

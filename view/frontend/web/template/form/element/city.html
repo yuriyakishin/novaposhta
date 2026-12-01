@@ -1,0 +1,41 @@
+<div class="yu-np-suggest">
+    <!-- ko if: isNovaPoshtaCountry() && fastCities.length -->
+    <div class="yu-np-fast-cities" role="group" data-bind="attr: {'aria-label': $t('Popular cities')}">
+        <!-- ko foreach: fastCities -->
+        <button type="button" class="action secondary yu-np-fast-city"
+                data-bind="text: name, click: $parent.chooseCity.bind($parent)"></button>
+        <!-- /ko -->
+    </div>
+    <!-- /ko -->
+    <input class="input-text" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+           data-bind="
+               textInput: value,
+               hasFocus: focused,
+               attr: {
+                   id: uid,
+                   name: inputName,
+                   placeholder: placeholder,
+                   'aria-describedby': noticeId,
+                   'aria-expanded': String(suggest.hasItems()),
+                   'aria-controls': suggest.id,
+                   'aria-activedescendant': suggest.activeId(),
+                   disabled: disabled
+               },
+               event: {keydown: suggest.onKeyDown, blur: suggest.close}"/>
+    <ul class="yu-np-suggest-list" role="listbox"
+        data-bind="attr: {id: suggest.id}, visible: suggest.hasItems(), foreach: suggest.items">
+        <li class="yu-np-suggest-item" role="option"
+            data-bind="
+                attr: {
+                    id: $parent.suggest.optionId($index()),
+                    'aria-selected': String($parent.suggest.activeIndex() === $index())
+                },
+                css: {_active: $parent.suggest.activeIndex() === $index()},
+                event: {mousedown: $parent.suggest.choose}">
+            <span data-bind="text: name"></span>
+            <!-- ko if: area -->
+            <span class="yu-np-suggest-note" data-bind="text: area"></span>
+            <!-- /ko -->
+        </li>
+    </ul>
+</div>

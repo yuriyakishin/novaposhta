@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yu\NovaPoshta\Model\ResourceModel;
 
 use Magento\Framework\Model\ResourceModel\Db\AbstractDb;
@@ -7,11 +9,10 @@ use Magento\Framework\Model\ResourceModel\Db\AbstractDb;
 class Warehouse extends AbstractDb
 {
     /**
-     * 
-     * @return void
+     * @inheritdoc
      */
     protected function _construct(): void
     {
-        $this->_init('novaposhta_warehouse', 'warehouse_id');
+        $this->_init(DirectoryWriter::WAREHOUSE_TABLE, 'warehouse_id');
     }
 }

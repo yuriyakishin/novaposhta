@@ -1,23 +1,50 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <carriers>
             <novaposhta>
                 <active>0</active>
-                <title>Новая почта</title>
-                <name_ww>Самовывоз из Новой Почты</name_ww>
-                <name_wd>Доставка курьером до дверей</name_wd>
-                <api_key></api_key>
-                <allowed_methods>novaposhta_to_warehouse,novaposhta_to_door</allowed_methods>
-                <lang>ru</lang>
-                <sort_order>10</sort_order>
                 <model>Yu\NovaPoshta\Model\Carrier</model>
-                <price_fix_warehouse></price_fix_warehouse>
-                <price_fix_door></price_fix_door>
-                <amount_free_warehouse></amount_free_warehouse>                
-                <amount_free_door></amount_free_door>
-                <city_fast></city_fast>
+                <title>Нова Пошта</title>
+                <name_ww>У відділення</name_ww>
+                <name_wp>У поштомат</name_wp>
+                <name_wd>Кур'єром</name_wd>
+                <allowed_methods>novaposhta_to_warehouse,novaposhta_to_postomat,novaposhta_to_door</allowed_methods>
+                <api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <default_weight>1</default_weight>
+                <show_delivery_date>1</show_delivery_date>
+                <lang/>
+                <sort_order>10</sort_order>
+                <sallowspecific>1</sallowspecific>
+                <specificcountry>UA</specificcountry>
+                <sender_type>warehouse</sender_type>
+                <marking_type>m100x100</marking_type>
+                <waybill_description>Order #%1</waybill_description>
+                <cutoff_hour>16</cutoff_hour>
+                <default_width>30</default_width>
+                <default_height>20</default_height>
+                <default_length>10</default_length>
+                <create_shipment>1</create_shipment>
+                <notify_customer>1</notify_customer>
+                <tracking_stop_days>30</tracking_stop_days>
+                <tracking_not_found_days>7</tracking_not_found_days>
             </novaposhta>
         </carriers>
+        <payment>
+            <novaposhta_cod>
+                <active>0</active>
+                <model>Yu\NovaPoshta\Model\Payment\CashOnDeliveryFacade</model>
+                <title>Накладений платіж (Нова Пошта)</title>
+                <order_status>pending</order_status>
+                <allowspecific>1</allowspecific>
+                <specificcountry>UA</specificcountry>
+                <can_use_checkout>1</can_use_checkout>
+                <can_use_internal>1</can_use_internal>
+                <is_offline>1</is_offline>
+                <group>offline</group>
+                <sort_order>100</sort_order>
+            </novaposhta_cod>
+        </payment>
     </default>
 </config>

@@ -1,0 +1,129 @@
+{
+    "novaposhta_city": {
+        "column": {
+            "city_id": true,
+            "ref": true,
+            "name_ua": true,
+            "name_ru": true,
+            "area": true,
+            "type_ua": true,
+            "type_ru": true,
+            "area_ref": true,
+            "area_ua": true,
+            "area_ru": true,
+            "np_city_id": true,
+            "warehouse_count": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "NOVAPOSHTA_CITY_REF": true
+        },
+        "index": {
+            "NOVAPOSHTA_CITY_NAME_UA": true,
+            "NOVAPOSHTA_CITY_NAME_RU": true,
+            "NOVAPOSHTA_CITY_WAREHOUSE_COUNT": true
+        }
+    },
+    "novaposhta_warehouse": {
+        "column": {
+            "warehouse_id": true,
+            "ref": true,
+            "city_ref": true,
+            "name_ua": true,
+            "name_ru": true,
+            "number": true,
+            "category": true,
+            "type_ref": true,
+            "post_machine_type": true,
+            "status": true,
+            "deny_to_select": true,
+            "address_ua": true,
+            "address_ru": true,
+            "postcode": true,
+            "max_weight_total": true,
+            "max_weight_place": true,
+            "max_width": true,
+            "max_height": true,
+            "max_length": true,
+            "max_declared_cost": true,
+            "payment_access": true,
+            "can_get_money_transfer": true,
+            "schedule": true,
+            "latitude": true,
+            "longitude": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "NOVAPOSHTA_WAREHOUSE_REF": true
+        },
+        "index": {
+            "NOVAPOSHTA_WAREHOUSE_CITY_REF_CTGR_STS_DENY_TO_SELECT_NUMBER": true
+        }
+    },
+    "quote_address": {
+        "column": {
+            "city_novaposhta_ref": true,
+            "warehouse_novaposhta_id": true,
+            "warehouse_novaposhta_address": true,
+            "novaposhta_service_type": true,
+            "novaposhta_city_ref": true,
+            "novaposhta_warehouse_ref": true,
+            "novaposhta_warehouse_name": true,
+            "novaposhta_street_ref": true,
+            "novaposhta_street_name": true,
+            "novaposhta_house": true,
+            "novaposhta_flat": true,
+            "novaposhta_carrier_cost": true
+        }
+    },
+    "sales_order_address": {
+        "column": {
+            "novaposhta_service_type": true,
+            "novaposhta_city_ref": true,
+            "novaposhta_warehouse_ref": true,
+            "novaposhta_warehouse_name": true,
+            "novaposhta_street_ref": true,
+            "novaposhta_street_name": true,
+            "novaposhta_house": true,
+            "novaposhta_flat": true,
+            "novaposhta_carrier_cost": true
+        }
+    },
+    "quote_shipping_rate": {
+        "column": {
+            "novaposhta_carrier_cost": true,
+            "novaposhta_delivery_date": true
+        }
+    },
+    "novaposhta_shipment": {
+        "column": {
+            "entity_id": true,
+            "order_id": true,
+            "shipment_id": true,
+            "ttn_ref": true,
+            "ttn_number": true,
+            "service_type": true,
+            "cost": true,
+            "cod_amount": true,
+            "estimated_delivery_date": true,
+            "status_code": true,
+            "status_text": true,
+            "status_updated_at": true,
+            "is_final": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "NOVAPOSHTA_SHIPMENT_TTN_NUMBER": true,
+            "NOVAPOSHTA_SHIPMENT_IS_FINAL_STATUS_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "NOVAPOSHTA_SHIPMENT_TTN_REF": true,
+            "NOVAPOSHTA_SHIPMENT_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "NOVAPOSHTA_SHIPMENT_SHIPMENT_ID_SALES_SHIPMENT_ENTITY_ID": true
+        }
+    }
+}

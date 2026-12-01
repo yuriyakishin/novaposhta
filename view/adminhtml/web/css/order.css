@@ -1,0 +1,32 @@
+.yu-novaposhta-order__waybills {
+    clear: both;
+}
+
+.yu-novaposhta-order__waybills .admin__table-primary {
+    margin-bottom: 0;
+}
+
+.yu-novaposhta-order__waybills .admin__table-primary td {
+    vertical-align: middle;
+}
+
+.yu-novaposhta-order__document-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.6rem;
+}
+
+.yu-novaposhta-order__actions {
+    margin-top: 2rem;
+}
+
+.yu-novaposhta-order__actions .action-primary {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.yu-novaposhta-inline-form {
+    display: inline-flex;
+    margin: 0;
+}

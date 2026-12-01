@@ -1,0 +1,59 @@
+<?php
+/**
+ * @var \Yu\NovaPoshta\Block\Adminhtml\System\Config\DirectoryStatus $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+?>
+<div class="yu-novaposhta-directory-status">
+    <p>
+        <?= $escaper->escapeHtml(__(
+            'Cities with points: %1. Selectable points: %2.',
+            $block->getCityCount(),
+            $block->getWarehouseCount()
+        )) ?>
+    </p>
+    <?php foreach ($block->getImportLines() as $line): ?>
+        <p><?= $escaper->escapeHtml($line) ?></p>
+    <?php endforeach; ?>
+    <?php if ($block->canImport()): ?>
+        <button type="button" class="action-default" id="yu-novaposhta-directory-import">
+            <span><?= $escaper->escapeHtml(__('Update Directory Now')) ?></span>
+        </button>
+        <p class="note" id="yu-novaposhta-directory-import-result"></p>
+    <?php endif; ?>
+</div>
+<?php if ($block->canImport()): ?>
+    <?php
+    $url = $escaper->escapeJs($block->getImportUrl());
+    $running = $escaper->escapeJs(__('Updating. This can take a few minutes, keep the page open.'));
+    $failed = $escaper->escapeJs(__('The request failed. Check var/log/yu_novaposhta.log.'));
+    $scriptString = <<<script
+require(['jquery'], function ($) {
+    'use strict';
+
+    $('#yu-novaposhta-directory-import').on('click', function () {
+        var button = $(this),
+            result = $('#yu-novaposhta-directory-import-result');
+
+        button.prop('disabled', true);
+        result.text('{$running}');
+        $.ajax({
+            url: '{$url}',
+            type: 'POST',
+            dataType: 'json',
+            data: {form_key: window.FORM_KEY},
+            showLoader: true
+        }).done(function (response) {
+            result.text(response.message);
+        }).fail(function () {
+            result.text('{$failed}');
+        }).always(function () {
+            button.prop('disabled', false);
+        });
+    });
+});
+script;
+    ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>
+<?php endif; ?>

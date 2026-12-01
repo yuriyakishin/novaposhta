@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Cache/etc/cache.xsd">
+    <type name="yu_novaposhta" translate="label,description" instance="Yu\NovaPoshta\Model\Cache\Type">
+        <label>Nova Poshta</label>
+        <description>Nova Poshta tariffs, delivery dates and street lookups.</description>
+    </type>
+</config>

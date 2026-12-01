@@ -1,0 +1,20 @@
+<?php
+/**
+ * @var \Yu\NovaPoshta\Block\Order\Tracking $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="block block-yu-novaposhta-tracking">
+    <div class="block-title"><strong><?= $escaper->escapeHtml(__('Nova Poshta')) ?></strong></div>
+    <div class="block-content">
+        <?php foreach ($block->getDocuments() as $document): ?>
+            <p>
+                <?= $escaper->escapeHtml(__('Waybill %1', $document->getNumber())) ?>:
+                <?= $escaper->escapeHtml((string)($document->getStatusText() ?? __('Created'))) ?>
+                <?php if ($document->getEstimatedDeliveryDate() && !$document->isFinal()): ?>
+                    (<?= $escaper->escapeHtml(__('expected %1', $document->getEstimatedDeliveryDate())) ?>)
+                <?php endif; ?>
+            </p>
+        <?php endforeach; ?>
+    </div>
+</div>

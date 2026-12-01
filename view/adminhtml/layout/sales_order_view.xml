@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Yu_NovaPoshta::css/order.css"/>
+    </head>
+    <body>
+        <referenceContainer name="order_additional_info">
+            <block class="Yu\NovaPoshta\Block\Adminhtml\Order\View\Delivery" name="yu_novaposhta_order_delivery"/>
+        </referenceContainer>
+    </body>
+</page>
