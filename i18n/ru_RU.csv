@@ -189,3 +189,5 @@ The order has no recipient first and last name.,В заказе нет имен�
 "Street ""%1"" is not in the Nova Poshta street list of the city. Correct the street in the order address.","Улицы ""%1"" нет в справочнике улиц Новой Почты для этого города. Исправьте улицу в адресе заказа."
 Nova Poshta refused the recipient: %1,Новая Почта не приняла получателя: %1
 Nova Poshta did not answer while saving the recipient. Try again.,Новая Почта не ответила при сохранении получателя. Попробуйте ещё раз.
+This shipment has no waybill.,У этой отгрузки нет ТТН.
+Waybills are created on the order page.,ТТН создаются в карточке заказа.

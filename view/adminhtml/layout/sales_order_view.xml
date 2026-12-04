@@ -5,8 +5,9 @@
         <css src="Yu_NovaPoshta::css/order.css"/>
     </head>
     <body>
-        <referenceContainer name="order_additional_info">
+        <!-- the tab template prints only named children: Plugin\Sales\ShowDeliveryAboveOrderInfo prints this block -->
+        <referenceBlock name="order_tab_info">
             <block class="Yu\NovaPoshta\Block\Adminhtml\Order\View\Delivery" name="yu_novaposhta_order_delivery"/>
-        </referenceContainer>
+        </referenceBlock>
     </body>
 </page>

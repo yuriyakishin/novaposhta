@@ -27,6 +27,11 @@ class Delivery extends AbstractOrder
      */
     protected $_template = 'Yu_NovaPoshta::order/view/delivery.phtml';
 
+    /**
+     * @var InternetDocumentInterface[]|null
+     */
+    private ?array $documents = null;
+
     public function __construct(
         Context $context,
         Registry $registry,
@@ -133,7 +138,18 @@ class Delivery extends AbstractOrder
      */
     public function getDocuments(): array
     {
-        return $this->documentRepository->getByOrderId((int)$this->getOrder()->getEntityId());
+        // the templates ask twice per render
+        return $this->documents ??= $this->documentRepository->getByOrderId((int)$this->getOrder()->getEntityId());
+    }
+
+    /**
+     * Shipment to return to after a waybill action; null returns to the order page.
+     *
+     * @return int|null
+     */
+    public function getReturnShipmentId(): ?int
+    {
+        return null;
     }
 
     /**

@@ -46,6 +46,12 @@ class UpdateStatus extends Action implements HttpPostActionInterface
             $this->messageManager->addErrorMessage($e->getMessage());
         }
 
+        $shipmentId = (int)$this->getRequest()->getParam('shipment_id');
+        if ($shipmentId > 0) {
+            return $this->resultRedirectFactory->create()
+                ->setPath('adminhtml/order_shipment/view', ['shipment_id' => $shipmentId]);
+        }
+
         return $orderId > 0
             ? $this->resultRedirectFactory->create()->setPath('sales/order/view', ['order_id' => $orderId])
             : $this->resultRedirectFactory->create()->setPath('sales/order/index');

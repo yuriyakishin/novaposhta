@@ -39,67 +39,7 @@
     <div class="yu-novaposhta-order__waybills">
         <?php $documents = $block->getDocuments(); ?>
         <?php if ($documents): ?>
-            <table class="data-table admin__table-primary">
-                <thead>
-                <tr>
-                    <th><?= $escaper->escapeHtml(__('Waybill')) ?></th>
-                    <th><?= $escaper->escapeHtml(__('Status')) ?></th>
-                    <th><?= $escaper->escapeHtml(__('Expected')) ?></th>
-                    <th><?= $escaper->escapeHtml(__('Actions')) ?></th>
-                </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($documents as $document): ?>
-                    <tr>
-                        <td><?= $escaper->escapeHtml($document->getNumber()) ?></td>
-                        <td>
-                            <?= $escaper->escapeHtml((string)($document->getStatusText() ?? __('Created'))) ?>
-                            <?php if ($document->getStatusUpdatedAt()): ?>
-                                <br/><small><?= $escaper->escapeHtml($block->formatDate(
-                                    $document->getStatusUpdatedAt(),
-                                    \IntlDateFormatter::SHORT,
-                                    true
-                                )) ?></small>
-                            <?php endif; ?>
-                        </td>
-                        <td><?= $escaper->escapeHtml((string)$document->getEstimatedDeliveryDate()) ?></td>
-                        <td>
-                            <div class="yu-novaposhta-order__document-actions">
-                                <?php if ($block->canPrint()): ?>
-                                    <a href="<?= $escaper->escapeUrl($block->getPrintDocumentUrl($document)) ?>"
-                                       target="_blank"><?= $escaper->escapeHtml(__('Print Waybill')) ?></a>
-                                    <a href="<?= $escaper->escapeUrl($block->getPrintMarkingUrl($document)) ?>"
-                                       target="_blank"><?= $escaper->escapeHtml(__('Print Label')) ?></a>
-                                <?php endif; ?>
-                                <?php if ($block->canPrint()): ?>
-                                    <form method="post" class="yu-novaposhta-inline-form"
-                                          action="<?= $escaper->escapeUrl($block->getUpdateStatusUrl()) ?>">
-                                        <?= $block->getBlockHtml('formkey') ?>
-                                        <input type="hidden" name="id" value="<?= (int)$document->getId() ?>"/>
-                                        <button type="submit" class="action-secondary">
-                                            <span><?= $escaper->escapeHtml(__('Update Status')) ?></span>
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
-                                <?php if ($block->canDelete()): ?>
-                                    <form method="post" action="<?= $escaper->escapeUrl($block->getDeleteUrl()) ?>"
-                                          class="yu-novaposhta-inline-form yu-novaposhta-delete-form">
-                                        <?= $block->getBlockHtml('formkey') ?>
-                                        <input type="hidden" name="id" value="<?= (int)$document->getId() ?>"/>
-                                        <?php $number = $document->getNumber() ?>
-                                        <?php $confirm = __('Delete waybill %1 in Nova Poshta?', $number) ?>
-                                        <button type="submit" class="action-secondary"
-                                                data-confirm="<?= $escaper->escapeHtmlAttr($confirm) ?>">
-                                            <span><?= $escaper->escapeHtml(__('Delete')) ?></span>
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+            <?= /* @noEscape */ $block->fetchView($block->getTemplateFile('Yu_NovaPoshta::waybill/table.phtml')) ?>
         <?php endif; ?>
         <?php if ($block->canCreate()): ?>
             <div class="yu-novaposhta-order__actions">

@@ -1,0 +1,29 @@
+<?php
+/**
+ * @var \Yu\NovaPoshta\Block\Adminhtml\Shipment\View\Waybills $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<section class="admin__page-section yu-novaposhta-order">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Nova Poshta')) ?></span>
+    </div>
+    <div class="yu-novaposhta-order__waybills">
+        <?php if ($block->getDocuments()): ?>
+            <?= /* @noEscape */ $block->fetchView($block->getTemplateFile('Yu_NovaPoshta::waybill/table.phtml')) ?>
+        <?php else: ?>
+            <p><?= $escaper->escapeHtml(__('This shipment has no waybill.')) ?>
+                <a href="<?= $escaper->escapeUrl($block->getOrderUrl()) ?>">
+                    <?= $escaper->escapeHtml(__('Waybills are created on the order page.')) ?>
+                </a>
+            </p>
+        <?php endif; ?>
+    </div>
+</section>
+<script type="text/x-magento-init">
+    {
+        ".yu-novaposhta-delete-form button[data-confirm]": {
+            "Yu_NovaPoshta/js/confirm-submit": {}
+        }
+    }
+</script>

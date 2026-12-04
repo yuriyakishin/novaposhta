@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1]
+
+### Added
+- Nova Poshta block on the admin shipment page: the shipment's waybills with print, status update and delete.
+
+### Changed
+- The Nova Poshta block on the admin order page is shown first, above "Order & Account Information".
+
 ## [2.0.0]
 
 Rewrite of the module for Magento 2.4.6+ and PHP 8.1+. See UPGRADE.md.

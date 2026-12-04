@@ -188,3 +188,5 @@ The order has no recipient first and last name.,The order has no recipient first
 "Street ""%1"" is not in the Nova Poshta street list of the city. Correct the street in the order address.","Street ""%1"" is not in the Nova Poshta street list of the city. Correct the street in the order address."
 Nova Poshta refused the recipient: %1,Nova Poshta refused the recipient: %1
 Nova Poshta did not answer while saving the recipient. Try again.,Nova Poshta did not answer while saving the recipient. Try again.
+"This shipment has no waybill.","This shipment has no waybill."
+"Waybills are created on the order page.","Waybills are created on the order page."

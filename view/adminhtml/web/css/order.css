@@ -1,3 +1,9 @@
+/* brand red stripe: marks the block without shipping the carrier's logo */
+.yu-novaposhta-order {
+    border-left: 4px solid #da291c;
+    padding-left: 1.6rem;
+}
+
 .yu-novaposhta-order__waybills {
     clear: both;
 }
