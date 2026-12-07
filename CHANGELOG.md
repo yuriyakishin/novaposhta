@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2]
+
+### Changed
+- "Quick-Pick Cities" setting lists towns only, without villages and other settlements.
+
+### Fixed
+- City names that already include the region no longer show it twice in the settings.
+
 ## [2.0.1]
 
 ### Added

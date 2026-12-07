@@ -12,6 +12,11 @@ use Yu\NovaPoshta\Model\Search\QueryNormalizer;
  */
 class CityLookup
 {
+    /**
+     * Nova Poshta settlement type of a town, as the directory stores it.
+     */
+    public const TYPE_TOWN = 'місто';
+
     public function __construct(
         private readonly ResourceConnection $resource,
     ) {
@@ -102,20 +107,23 @@ class CityLookup
     /**
      * All cities with at least one selectable point.
      *
+     * @param bool $townsOnly skip villages and other settlement types
      * @return list<array{ref: string, name: string, area: ?string}> Ukrainian names, sorted
      */
-    public function getSelectableCities(): array
+    public function getSelectableCities(bool $townsOnly = false): array
     {
         $connection = $this->resource->getConnection();
-        $rows = $connection->fetchAll(
-            $connection->select()
-                ->from(
-                    $this->resource->getTableName(DirectoryWriter::CITY_TABLE),
-                    ['ref', 'name' => 'name_ua', 'area' => 'area_ua']
-                )
-                ->where('warehouse_count > 0')
-                ->order(['name_ua ASC', 'area_ua ASC'])
-        );
+        $select = $connection->select()
+            ->from(
+                $this->resource->getTableName(DirectoryWriter::CITY_TABLE),
+                ['ref', 'name' => 'name_ua', 'area' => 'area_ua']
+            )
+            ->where('warehouse_count > 0')
+            ->order(['name_ua ASC', 'area_ua ASC']);
+        if ($townsOnly) {
+            $select->where('type_ua = ?', self::TYPE_TOWN);
+        }
+        $rows = $connection->fetchAll($select);
 
         return array_map(static fn (array $row): array => [
             'ref' => (string)$row['ref'],
