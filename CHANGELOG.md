@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.3]
+
+### Added
+- Ukrainian names of Ukraine's regions for the uk_UA locale (Magento ships them in English only).
+
 ## [2.0.2]
 
 ### Changed
