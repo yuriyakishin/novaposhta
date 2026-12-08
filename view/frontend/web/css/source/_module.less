@@ -37,8 +37,25 @@
 .yu-np-fast-cities {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px 14px;
     margin-bottom: 8px;
+
+    // a button for keyboard and screen readers, styled as a small link over the theme's button look
+    .yu-np-fast-city {
+        .lib-button-as-link(@_line-height: 1.4);
+        font-size: 13px;
+        font-weight: normal;
+        box-shadow: none;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            box-shadow: none;
+            text-decoration: underline;
+        }
+    }
 }
 
 .yu-np-delivery {

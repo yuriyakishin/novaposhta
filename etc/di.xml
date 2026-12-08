@@ -29,9 +29,12 @@
                  type="Yu\NovaPoshta\Model\Api\NovaPoshtaProvider">
         <arguments>
             <argument name="logger" xsi:type="object">Yu\NovaPoshta\Logger\Logger</argument>
-            <argument name="timeout" xsi:type="number">5</argument>
-            <argument name="connectTimeout" xsi:type="number">3</argument>
-            <argument name="retryDelays" xsi:type="array"/>
+            <argument name="timeout" xsi:type="number">3</argument>
+            <!-- a handshake takes well under a second; some hang until the timeout and succeed on a new try -->
+            <argument name="connectTimeout" xsi:type="number">1</argument>
+            <argument name="retryDelays" xsi:type="array">
+                <item name="0" xsi:type="number">0</item>
+            </argument>
         </arguments>
     </virtualType>
 

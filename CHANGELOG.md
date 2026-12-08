@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.4]
+
+### Changed
+- Quick-pick cities on the checkout are small dotted links instead of buttons.
+- Checkout rate requests wait at most 1 s for a connection to Nova Poshta and retry once at once, instead of
+  waiting 3 s and showing the fallback price; the whole answer is awaited at most 3 s instead of 5 s.
+- Requires `yu-dev/nova-poshta-api` 1.0.2, which sends all requests of a page over one connection.
+
 ## [2.0.3]
 
 ### Added

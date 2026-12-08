@@ -2,7 +2,7 @@
     <!-- ko if: isNovaPoshtaCountry() && fastCities.length -->
     <div class="yu-np-fast-cities" role="group" data-bind="attr: {'aria-label': $t('Popular cities')}">
         <!-- ko foreach: fastCities -->
-        <button type="button" class="action secondary yu-np-fast-city"
+        <button type="button" class="yu-np-fast-city"
                 data-bind="text: name, click: $parent.chooseCity.bind($parent)"></button>
         <!-- /ko -->
     </div>

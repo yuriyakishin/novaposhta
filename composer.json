@@ -40,7 +40,7 @@
         "magento/module-shipping": "*",
         "magento/module-store": "*",
         "magento/module-ui": "*",
-        "yu-dev/nova-poshta-api": "^1.0.1"
+        "yu-dev/nova-poshta-api": "^1.0.2"
     },
     "license": [
         "MIT"
