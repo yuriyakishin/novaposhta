@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.5]
+
+### Fixed
+- Storefronts that store the choice first (GraphQL, REST): after the customer changed the address city, picking the
+  shipping method restored the old city and point, and an order could be placed with the new city and the old point.
+  Both now ask the customer to choose the delivery again.
+
 ## [2.0.4]
 
 ### Changed

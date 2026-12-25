@@ -17,12 +17,14 @@ use Yu\NovaPoshta\Api\Data\DeliveryInterfaceFactory;
 use Yu\NovaPoshta\Model\Data\Delivery;
 use Yu\NovaPoshta\Model\Delivery\AddressWriter;
 use Yu\NovaPoshta\Model\Delivery\DeliveryValidator;
+use Yu\NovaPoshta\Model\ResourceModel\CityLookup;
 use Yu\NovaPoshta\Plugin\Checkout\SaveDeliveryOnShippingInformation;
 
 class SaveDeliveryOnShippingInformationTest extends TestCase
 {
     private DeliveryValidator&MockObject $validator;
     private AddressWriter&MockObject $addressWriter;
+    private CityLookup&MockObject $cityLookup;
     private SaveDeliveryOnShippingInformation $plugin;
 
     protected function setUp(): void
@@ -36,11 +38,14 @@ class SaveDeliveryOnShippingInformationTest extends TestCase
         $factory = $this->createMock(DeliveryInterfaceFactory::class);
         $factory->method('create')->willReturnCallback(static fn (): Delivery => new Delivery());
 
+        $this->cityLookup = $this->createMock(CityLookup::class);
+
         $this->plugin = new SaveDeliveryOnShippingInformation(
             $cartRepository,
             $this->validator,
             $this->addressWriter,
-            $factory
+            $factory,
+            $this->cityLookup
         );
     }
 
@@ -63,6 +68,38 @@ class SaveDeliveryOnShippingInformationTest extends TestCase
 
         $this->assertSame('WarehousePostomat', $stored->getServiceType());
         $this->assertSame(0, $address->getData('save_in_address_book'));
+    }
+
+    public function testStoredChoiceOfAnotherCityIsRejected(): void
+    {
+        $address = $this->address(null);
+        $this->addressWriter->method('read')->willReturn(new Delivery(['city_ref' => 'other-city']));
+        $this->cityLookup->method('hasName')->with('other-city', 'Київ')->willReturn(false);
+        $this->validator->expects($this->never())->method('validate');
+        $this->addressWriter->expects($this->never())->method('apply');
+        $this->expectException(InputException::class);
+        $this->expectExceptionMessage('The city in the address has changed. Choose the Nova Poshta delivery again.');
+
+        $this->plugin->beforeSaveAddressInformation(
+            $this->subject(),
+            5,
+            $this->information($address, 'novaposhta_to_warehouse')
+        );
+    }
+
+    public function testStoredChoiceOfTheAddressCityIsKept(): void
+    {
+        $address = $this->address(null);
+        $this->addressWriter->method('read')->willReturn(new Delivery(['city_ref' => 'city']));
+        $this->cityLookup->method('hasName')->with('city', 'Київ')->willReturn(true);
+        $this->validator->method('validate')->willReturn(new Delivery());
+        $this->addressWriter->expects($this->once())->method('apply');
+
+        $this->plugin->beforeSaveAddressInformation(
+            $this->subject(),
+            5,
+            $this->information($address, 'novaposhta_to_warehouse')
+        );
     }
 
     public function testChoiceSentWithTheAddressWins(): void

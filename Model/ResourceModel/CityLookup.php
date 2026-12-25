@@ -42,7 +42,9 @@ class CityLookup
     }
 
     /**
-     * The selectable city with this Ref is called exactly this, in either language.
+     * The selectable city with this Ref is called this, in either language.
+     *
+     * A repeated name matches with or without its region in brackets.
      *
      * @param string $ref
      * @param string $name
@@ -60,7 +62,8 @@ class CityLookup
             $connection->select()
                 ->from($this->resource->getTableName(DirectoryWriter::CITY_TABLE), ['city_id'])
                 ->where('ref = ?', $ref)
-                ->where('name_ua IN (?) OR name_ru IN (?)', $variants)
+                // some directory names hold double spaces, which the normalizer collapses
+                ->where($this->nameCondition([...$variants, trim($name)]))
                 ->where('warehouse_count > 0')
                 ->limit(1)
         ) !== false;
@@ -82,20 +85,10 @@ class CityLookup
         }
 
         $connection = $this->resource->getConnection();
-        $conditions = [];
-        foreach (['name_ua', 'name_ru'] as $column) {
-            $conditions[] = $connection->quoteInto($column . ' IN (?)', $variants);
-            foreach ($variants as $variant) {
-                $conditions[] = $connection->quoteInto(
-                    $column . ' LIKE ?',
-                    QueryNormalizer::escapeLike($variant) . ' (%'
-                );
-            }
-        }
         $ref = $connection->fetchOne(
             $connection->select()
                 ->from($this->resource->getTableName(DirectoryWriter::CITY_TABLE), ['ref'])
-                ->where(implode(' OR ', $conditions))
+                ->where($this->nameCondition($variants))
                 ->where('warehouse_count > 0')
                 ->order('warehouse_count DESC')
                 ->limit(1)
@@ -130,5 +123,30 @@ class CityLookup
             'name' => (string)$row['name'],
             'area' => $row['area'] === null || $row['area'] === '' ? null : (string)$row['area'],
         ], $rows);
+    }
+
+    /**
+     * SQL condition: the city is called one of the variants, in either language, with or without its region.
+     *
+     * @param string[] $variants
+     * @return string
+     */
+    private function nameCondition(array $variants): string
+    {
+        $connection = $this->resource->getConnection();
+        $conditions = [];
+        foreach (['name_ua', 'name_ru'] as $column) {
+            $conditions[] = $connection->quoteInto($column . ' IN (?)', $variants);
+            foreach ($variants as $variant) {
+                foreach ([' (%', '  (%'] as $region) {
+                    $conditions[] = $connection->quoteInto(
+                        $column . ' LIKE ?',
+                        QueryNormalizer::escapeLike($variant) . $region
+                    );
+                }
+            }
+        }
+
+        return implode(' OR ', $conditions);
     }
 }

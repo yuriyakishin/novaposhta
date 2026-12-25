@@ -14,6 +14,7 @@ use Yu\NovaPoshta\Model\Carrier;
 use Yu\NovaPoshta\Model\Carrier\DeliveryMethod;
 use Yu\NovaPoshta\Model\Delivery\AddressWriter;
 use Yu\NovaPoshta\Model\Delivery\DeliveryValidator;
+use Yu\NovaPoshta\Model\ResourceModel\CityLookup;
 
 /**
  * Validates the Nova Poshta choice sent with the shipping address and stores it in that address.
@@ -25,6 +26,7 @@ class SaveDeliveryOnShippingInformation
         private readonly DeliveryValidator $deliveryValidator,
         private readonly AddressWriter $addressWriter,
         private readonly DeliveryInterfaceFactory $deliveryFactory,
+        private readonly CityLookup $cityLookup,
     ) {
     }
 
@@ -57,9 +59,17 @@ class SaveDeliveryOnShippingInformation
         }
 
         // GraphQL and other storefronts store the choice first and then send the cart's own address
-        $delivery = $address->getExtensionAttributes()?->getNovaposhtaDelivery()
-            ?? $this->addressWriter->read($address)
-            ?? $this->deliveryFactory->create();
+        $delivery = $address->getExtensionAttributes()?->getNovaposhtaDelivery();
+        if ($delivery === null) {
+            $delivery = $this->addressWriter->read($address) ?? $this->deliveryFactory->create();
+            // the stored city Ref would otherwise overwrite a city the customer entered later
+            $cityRef = (string)$delivery->getCityRef();
+            if ($cityRef !== '' && !$this->cityLookup->hasName($cityRef, (string)$address->getCity())) {
+                throw new InputException(
+                    __('The city in the address has changed. Choose the Nova Poshta delivery again.')
+                );
+            }
+        }
         // the method decides the service type, not what the browser sent
         $delivery->setServiceType($method->serviceType()->value);
         $cart = $this->cartRepository->getActive((int)$cartId);

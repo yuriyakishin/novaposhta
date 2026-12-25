@@ -78,6 +78,7 @@ Russian,Russian
 "Nova Poshta did not return the status: %1","Nova Poshta did not return the status: %1"
 "Nova Poshta: parcel %1 was received by the customer.","Nova Poshta: parcel %1 was received by the customer."
 "Choose the Nova Poshta delivery again on the shipping step.","Choose the Nova Poshta delivery again on the shipping step."
+"The city in the address has changed. Choose the Nova Poshta delivery again.","The city in the address has changed. Choose the Nova Poshta delivery again."
 "The chosen Nova Poshta point no longer takes this parcel. Choose another point on the shipping step.","The chosen Nova Poshta point no longer takes this parcel. Choose another point on the shipping step."
 "Nova Poshta","Nova Poshta"
 Delivery,Delivery

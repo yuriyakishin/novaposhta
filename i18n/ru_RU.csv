@@ -78,6 +78,7 @@ The payment method is not available.,Этот способ оплаты недо
 Nova Poshta did not return the status: %1,Новая Почта не вернула статус: %1
 Nova Poshta: parcel %1 was received by the customer.,Новая Почта: посылка %1 получена покупателем.
 Choose the Nova Poshta delivery again on the shipping step.,Выберите доставку Новой Почтой ещё раз на шаге доставки.
+The city in the address has changed. Choose the Nova Poshta delivery again.,Город в адресе изменился. Выберите доставку Новой Почтой ещё раз.
 The chosen Nova Poshta point no longer takes this parcel. Choose another point on the shipping step.,Выбранное отделение или почтомат больше не принимает эту посылку. Выберите другое на шаге доставки.
 Nova Poshta,Новая Почта
 Delivery,Доставка
